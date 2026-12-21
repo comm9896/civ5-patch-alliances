@@ -124,6 +124,11 @@ void CvLuaTeam::PushMethods(lua_State* L, int t)
 	Method(IsResearchAgreementTradingAllowedWithTeam);
 	Method(IsTradeAgreementTradingAllowed);
 	Method(GetPermanentAllianceTradingCount);
+#ifdef CIV6_ALLIANCES
+	Method(GetAllianceLevel);
+	Method(GetAlliancePoints);
+	Method(CanFormAlliance);
+#endif
 	Method(IsPermanentAllianceTrading);
 	Method(ChangePermanentAllianceTradingCount);
 	Method(GetBridgeBuildingCount);
@@ -402,6 +407,25 @@ int CvLuaTeam::lGetDefensivePactCount(lua_State* L)
 {
 	return BasicLuaMethod(L, &CvTeam::getDefensivePactCount);
 }
+#ifdef CIV6_ALLIANCES
+//------------------------------------------------------------------------------
+int CvLuaTeam::lGetAllianceLevel(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvTeam::GetAllianceLevel);
+}
+
+//------------------------------------------------------------------------------
+int CvLuaTeam::lGetAlliancePoints(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvTeam::GetAlliancePoints);
+}
+
+//------------------------------------------------------------------------------
+int CvLuaTeam::lCanFormAlliance(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvTeam::CanFormAlliance);
+}
+#endif
 
 //------------------------------------------------------------------------------
 //int getUnitClassMaking(UnitClassTypes eUnitClass);

@@ -67,6 +67,11 @@ protected:
 	static int lGetHasMetCivCount(lua_State* L);
 	static int lHasMetHuman(lua_State* L);
 	static int lGetDefensivePactCount(lua_State* L);
+#ifdef CIV6_ALLIANCES
+	static int lGetAllianceLevel(lua_State* L);
+	static int lGetAlliancePoints(lua_State* L);
+	static int lCanFormAlliance(lua_State* L);
+#endif
 
 	static int lGetUnitClassMaking(lua_State* L);
 	static int lGetUnitClassCountPlusMaking(lua_State* L);
