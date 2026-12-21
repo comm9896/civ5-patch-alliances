@@ -200,6 +200,15 @@ public:
 	bool IsTradeAgreementTradingAllowed() const;
 	void ChangeTradeAgreementTradingAllowedCount(int iChange);
 
+#ifdef CIV6_ALLIANCES
+	int GetAllianceLevel(TeamTypes eTeam) const;
+	int GetAlliancePoints(TeamTypes eTeam) const;
+	void SetAllianceLevel(TeamTypes eTeam, int iLevel);
+	void SetAlliancePoints(TeamTypes eTeam, int iPoints);
+	void ChangeAlliancePoints(TeamTypes eTeam, int iChange);
+	bool CanFormAlliance(TeamTypes eTeam) const;
+	void BreakAlliance(TeamTypes eTeam);
+#endif
 	int getPermanentAllianceTradingCount() const;
 	bool isPermanentAllianceTrading() const;
 	void changePermanentAllianceTradingCount(int iChange);
@@ -497,6 +506,10 @@ protected:
 	Firaxis::Array< bool, REALLY_MAX_TEAMS > m_abDefensivePact;
 	Firaxis::Array< bool, REALLY_MAX_TEAMS > m_abResearchAgreement;
 	Firaxis::Array< bool, REALLY_MAX_TEAMS > m_abTradeAgreement;
+#ifdef CIV6_ALLIANCES
+	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiAllianceLevel;
+	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiAlliancePoints;
+#endif
 	Firaxis::Array< bool, REALLY_MAX_TEAMS > m_abForcePeace;
 	Firaxis::Array< int, REALLY_MAX_PLAYERS > m_aiTurnTeamMet;
 

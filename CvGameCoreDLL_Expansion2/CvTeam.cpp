@@ -214,6 +214,10 @@ void CvTeam::uninit()
 		m_abResearchAgreement[i] = false;
 		m_abTradeAgreement[i] = false;
 		m_abForcePeace[i] = false;
+#ifdef CIV6_ALLIANCES
+		m_aiAllianceLevel[i] = 0;
+		m_aiAlliancePoints[i] = 0;
+#endif
 	}
 
 	for(int i = 0; i < MAX_PLAYERS; i++)
@@ -3086,6 +3090,86 @@ void CvTeam::ChangeTradeAgreementTradingAllowedCount(int iChange)
 }
 
 
+#ifdef CIV6_ALLIANCES
+//------------------------------------------------------------------------------
+int CvTeam::GetAllianceLevel(TeamTypes eTeam) const
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return 0;
+
+	return m_aiAllianceLevel[eTeam];
+}
+
+//------------------------------------------------------------------------------
+int CvTeam::GetAlliancePoints(TeamTypes eTeam) const
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return 0;
+
+	return m_aiAlliancePoints[eTeam];
+}
+
+//------------------------------------------------------------------------------
+void CvTeam::SetAllianceLevel(TeamTypes eTeam, int iLevel)
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return;
+
+	LIMIT_RANGE(0, iLevel, ALLIANCE_MAX_LEVEL);
+	m_aiAllianceLevel[eTeam] = iLevel;
+
+	if(iLevel == 0)
+		m_aiAlliancePoints[eTeam] = 0;
+}
+
+//------------------------------------------------------------------------------
+void CvTeam::SetAlliancePoints(TeamTypes eTeam, int iPoints)
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return;
+
+	m_aiAlliancePoints[eTeam] = MAX(0, iPoints);
+}
+
+//------------------------------------------------------------------------------
+void CvTeam::ChangeAlliancePoints(TeamTypes eTeam, int iChange)
+{
+	SetAlliancePoints(eTeam, GetAlliancePoints(eTeam) + iChange);
+}
+
+//------------------------------------------------------------------------------
+bool CvTeam::CanFormAlliance(TeamTypes eTeam) const
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return false;
+	if(eTeam == GetID())
+		return false;
+	if(isBarbarian() || isMinorCiv() || GET_TEAM(eTeam).isBarbarian() || GET_TEAM(eTeam).isMinorCiv())
+		return false;
+	if(!isAlive() || !GET_TEAM(eTeam).isAlive())
+		return false;
+	if(!isHasMet(eTeam))
+		return false;
+	if(isAtWar(eTeam))
+		return false;
+	if(GetAllianceLevel(eTeam) > 0)
+		return false;
+
+	return true;
+}
+
+//------------------------------------------------------------------------------
+void CvTeam::BreakAlliance(TeamTypes eTeam)
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS || eTeam == GetID())
+		return;
+
+	SetAllianceLevel(eTeam, 0);
+	SetAlliancePoints(eTeam, 0);
+	GET_TEAM(eTeam).SetAllianceLevel(GetID(), 0);
+	GET_TEAM(eTeam).SetAlliancePoints(GetID(), 0);
+}
+#endif
 //	--------------------------------------------------------------------------------
 int CvTeam::getPermanentAllianceTradingCount() const
 {

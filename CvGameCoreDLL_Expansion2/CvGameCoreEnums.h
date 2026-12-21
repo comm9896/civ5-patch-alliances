@@ -22,6 +22,18 @@ enum YieldTypes
     NUM_YIELD_TYPES
 };
 
+
+#ifdef CIV6_ALLIANCES
+// Alliance between two major teams.  MVP uses a single generic type,
+// additional types can be appended without changing the storage layout.
+enum AllianceTypes
+{
+	NO_ALLIANCE = -1,
+	ALLIANCE_GENERAL,
+
+	NUM_ALLIANCE_TYPES
+};
+#endif
 // Popups specific to this DLL
 
 // Hashed values.  Use FStringHashGen to create!
