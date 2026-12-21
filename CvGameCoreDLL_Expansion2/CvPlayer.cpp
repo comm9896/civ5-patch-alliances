@@ -21414,7 +21414,38 @@ int CvPlayer::getYieldRateModifier(YieldTypes eIndex) const
 {
 	CvAssertMsg(eIndex >= 0, "eIndex is expected to be non-negative (invalid Index)");
 	CvAssertMsg(eIndex < NUM_YIELD_TYPES, "eIndex is expected to be within maximum bounds (invalid Index)");
+
+#ifdef CIV6_ALLIANCES
+	int iAllianceMod = 0;
+	const TeamTypes eMyTeam = getTeam();
+
+	for(int iAllianceTeamLoop = 0; iAllianceTeamLoop < MAX_CIV_TEAMS; iAllianceTeamLoop++)
+	{
+		TeamTypes eOther = (TeamTypes)iAllianceTeamLoop;
+		const int iLevel = GET_TEAM(eMyTeam).GetAllianceLevel(eOther);
+		if(iLevel <= 0)
+			continue;
+
+		switch(eIndex)
+		{
+		case YIELD_SCIENCE:
+			iAllianceMod += (iLevel >= ALLIANCE_MAX_LEVEL ? ALLIANCE_LEVEL3_SCIENCE_MOD : ALLIANCE_LEVEL2_SCIENCE_MOD);
+			break;
+		case YIELD_CULTURE:
+			iAllianceMod += (iLevel >= ALLIANCE_MAX_LEVEL ? ALLIANCE_LEVEL3_CULTURE_MOD : ALLIANCE_LEVEL2_CULTURE_MOD);
+			break;
+		case YIELD_GOLD:
+			iAllianceMod += (iLevel >= ALLIANCE_MAX_LEVEL ? ALLIANCE_LEVEL3_GOLD_MOD : ALLIANCE_LEVEL2_GOLD_MOD);
+			break;
+		default:
+			break;
+		}
+	}
+
+	return m_aiYieldRateModifier[eIndex] + iAllianceMod;
+#else
 	return m_aiYieldRateModifier[eIndex];
+#endif
 }
 
 
