@@ -785,6 +785,54 @@ void CvTeam::doTurn()
 	DoTestSmallAwards();
 
 	testCircumnavigated();
+#ifdef CIV6_ALLIANCES
+	// Alliance points accumulate deterministically on every client (MP-safe).
+	if(!isBarbarian() && !isMinorCiv())
+	{
+		for(int iAllyLoop = 0; iAllyLoop < MAX_CIV_TEAMS; iAllyLoop++)
+		{
+			TeamTypes eOther = (TeamTypes)iAllyLoop;
+			if(eOther == GetID() || !GET_TEAM(eOther).isAlive())
+				continue;
+			if(GET_TEAM(eOther).isMinorCiv() || GET_TEAM(eOther).isBarbarian())
+				continue;
+
+			int iLevel = GetAllianceLevel(eOther);
+			if(iLevel <= 0)
+				continue;
+
+			if(isAtWar(eOther))
+			{
+				BreakAlliance(eOther);
+				continue;
+			}
+
+			int iPoints = ALLIANCE_POINTS_PER_TURN;
+			for(int iWarLoop = 0; iWarLoop < MAX_CIV_TEAMS; iWarLoop++)
+			{
+				TeamTypes eWar = (TeamTypes)iWarLoop;
+				if(eWar == GetID() || eWar == eOther || !GET_TEAM(eWar).isAlive())
+					continue;
+				if(isAtWar(eWar) && GET_TEAM(eOther).isAtWar(eWar))
+				{
+					iPoints += ALLIANCE_POINTS_COMMON_WAR;
+					break;
+				}
+			}
+
+			ChangeAlliancePoints(eOther, iPoints);
+
+			int iNewLevel = 1;
+			if(GetAlliancePoints(eOther) >= ALLIANCE_LEVEL_3_POINTS)
+				iNewLevel = ALLIANCE_MAX_LEVEL;
+			else if(GetAlliancePoints(eOther) >= ALLIANCE_LEVEL_2_POINTS)
+				iNewLevel = 2;
+
+			if(iNewLevel > iLevel)
+				SetAllianceLevel(eOther, iNewLevel);
+		}
+	}
+#endif
 
 #ifndef FINAL_RELEASE
 	for(int iMinorLoop = MAX_MAJOR_CIVS; iMinorLoop < MAX_CIV_PLAYERS; iMinorLoop++)
