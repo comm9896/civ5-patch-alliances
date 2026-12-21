@@ -7483,6 +7483,24 @@ void CvTeam::Read(FDataStream& kStream)
 
 	ArrayWrapper<bool> kForcePeaceWrapper(MAX_TEAMS, &m_abForcePeace[0]);
 	kStream >> kForcePeaceWrapper;
+#ifdef CIV6_ALLIANCES
+	if(uiVersion >= 1002)
+	{
+		ArrayWrapper<int> kAllianceLevelWrapper(MAX_TEAMS, &m_aiAllianceLevel[0]);
+		kStream >> kAllianceLevelWrapper;
+
+		ArrayWrapper<int> kAlliancePointsWrapper(MAX_TEAMS, &m_aiAlliancePoints[0]);
+		kStream >> kAlliancePointsWrapper;
+	}
+	else
+	{
+		for(int iAllianceLoop = 0; iAllianceLoop < MAX_TEAMS; iAllianceLoop++)
+		{
+			m_aiAllianceLevel[iAllianceLoop] = 0;
+			m_aiAlliancePoints[iAllianceLoop] = 0;
+		}
+	}
+#endif
 
 	CvInfosSerializationHelper::ReadHashedDataArray(kStream, m_abCanLaunch, GC.getNumVictoryInfos());
 	CvInfosSerializationHelper::ReadHashedDataArray(kStream, m_abVictoryAchieved, GC.getNumVictoryInfos());
@@ -7635,6 +7653,10 @@ void CvTeam::Write(FDataStream& kStream) const
 	kStream << ArrayWrapperConst<bool>(MAX_TEAMS, &m_abResearchAgreement[0]);
 	kStream << ArrayWrapperConst<bool>(MAX_TEAMS, &m_abTradeAgreement[0]);
 	kStream << ArrayWrapperConst<bool>(MAX_TEAMS, &m_abForcePeace[0]);
+#ifdef CIV6_ALLIANCES
+	kStream << ArrayWrapperConst<int>(MAX_TEAMS, &m_aiAllianceLevel[0]);
+	kStream << ArrayWrapperConst<int>(MAX_TEAMS, &m_aiAlliancePoints[0]);
+#endif
 
 	CvInfosSerializationHelper::WriteHashedDataArray<VictoryTypes, bool>(kStream, m_abCanLaunch, GC.getNumVictoryInfos());
 	CvInfosSerializationHelper::WriteHashedDataArray<VictoryTypes, bool>(kStream, m_abVictoryAchieved, GC.getNumVictoryInfos());
