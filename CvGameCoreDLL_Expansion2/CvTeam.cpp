@@ -1118,6 +1118,10 @@ void CvTeam::DoDeclareWar(TeamTypes eTeam, bool bDefensivePact, bool bMinorAllyP
 		return;
 	}
 
+#ifdef CIV6_ALLIANCES
+	BreakAlliance(eTeam);
+#endif
+
 	CvAssertMsg(eTeam != GetID(), "eTeam is not expected to be equal with GetID()");
 	if(!isBarbarian())
 	{
@@ -3180,7 +3184,11 @@ int CvTeam::getPermanentAllianceTradingCount() const
 //	--------------------------------------------------------------------------------
 bool CvTeam::isPermanentAllianceTrading() const
 {
+#ifdef CIV6_ALLIANCES
+	return true;
+#else
 	return false;
+#endif
 }
 
 

@@ -682,9 +682,18 @@ bool CvDeal::IsPossibleToTradeItem(PlayerTypes ePlayer, PlayerTypes eToPlayer, T
 				return false;
 		}
 	}
-	// Permanent Alliance
+	// Permanent Alliance (Civ6-style alliance MVP)
 	else if(eItem == TRADE_ITEM_PERMANENT_ALLIANCE)
+	{
+#ifdef CIV6_ALLIANCES
+		if(!pFromTeam->CanFormAlliance(eToTeam))
+			return false;
+		if(!pToTeam->CanFormAlliance(eFromTeam))
+			return false;
+#else
 		return false;
+#endif
+	}
 	// Surrender
 	else if(eItem == TRADE_ITEM_SURRENDER)
 		return false;
@@ -1284,18 +1293,18 @@ void CvDeal::AddTradeAgreement(PlayerTypes eFrom, int iDuration)
 /// Insert a permanent alliance
 void CvDeal::AddPermamentAlliance()
 {
-//	if (IsPossibleToTradeItem(eFrom, GetOtherPlayer(eFrom), TRADE_ITEM_PERMANENT_ALLIANCE, iDuration))
-	{
-		CvTradedItem item;
-		item.m_eItemType = TRADE_ITEM_PERMANENT_ALLIANCE;
-		item.m_iDuration = 0;
-		item.m_iFinalTurn = -1;
+#ifdef CIV6_ALLIANCES
+	CvTradedItem item;
+	item.m_eItemType = TRADE_ITEM_PERMANENT_ALLIANCE;
+	item.m_eFromPlayer = m_eFromPlayer;
+	item.m_iDuration = 0;
+	item.m_iFinalTurn = -1;
+
+	if(!ContainsItemType(TRADE_ITEM_PERMANENT_ALLIANCE, m_eFromPlayer))
 		m_TradedItems.push_back(item);
-	}
-//	else
-	{
-		CvAssertMsg(false, "DEAL: Trying to add an invalid Permanent Alliance item to a deal");
-	}
+#else
+	CvAssertMsg(false, "DEAL: Permanent Alliance item is disabled in this build");
+#endif
 }
 
 /// Insert one side surrendering in a war
@@ -2316,6 +2325,18 @@ bool CvGameDeals::FinalizeDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, b
 				{
 					GET_TEAM(eToTeam).SetHasEmbassyAtTeam(eFromTeam, true);
 				}
+#ifdef CIV6_ALLIANCES
+				else if(it->m_eItemType == TRADE_ITEM_PERMANENT_ALLIANCE)
+				{
+					if(eFromTeam != eToTeam)
+					{
+						GET_TEAM(eFromTeam).SetAllianceLevel(eToTeam, 1);
+						GET_TEAM(eFromTeam).SetAlliancePoints(eToTeam, 0);
+						GET_TEAM(eToTeam).SetAllianceLevel(eFromTeam, 1);
+						GET_TEAM(eToTeam).SetAlliancePoints(eFromTeam, 0);
+					}
+				}
+#endif
 				else if(it->m_eItemType == TRADE_ITEM_DECLARATION_OF_FRIENDSHIP)
 				{
 					// Declaration of friendship always goes both ways.  We will most likely have two entries in the deal for this
