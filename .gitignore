@@ -1,0 +1,24 @@
+# Build artifacts
+CvGameCoreDLL_Expansion2/BuildOutput/
+CvGameCoreDLL_Expansion2/BuildTemp/
+*.dll
+*.pdb
+*.lib
+*.exp
+*.obj
+*.tlog
+*.pch
+*.aps
+*.VC.db
+*.VC.opendb
+*.suo
+*.user
+*.sdf
+*.opensdf
+*.ipch/
+
+# Validation / local tooling
+tools/tmp/
+*.log
+Thumbs.db
+desktop.ini
