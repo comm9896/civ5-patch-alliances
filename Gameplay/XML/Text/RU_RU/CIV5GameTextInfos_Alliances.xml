@@ -1,29 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <GameData>
-	<Language_en_US>
-		<Row Tag="TXT_KEY_ALLIANCE_GENERAL">
-			<Text>Alliance</Text>
-		</Row>
-		<Row Tag="TXT_KEY_ALLIANCE_LEVEL">
-			<Text>Level</Text>
-		</Row>
-		<Row Tag="TXT_KEY_ALLIANCE_POINTS">
-			<Text>Alliance Points</Text>
-		</Row>
-		<Row Tag="TXT_KEY_ALLIANCE_PROPOSE">
-			<Text>Propose Alliance</Text>
-		</Row>
-		<Row Tag="TXT_KEY_ALLIANCE_EXISTS">
-			<Text>Already allied</Text>
-		</Row>
-		<Row Tag="TXT_KEY_ALLIANCE_BREAK_ON_WAR">
-			<Text>Declaring war ends the alliance.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
-			<Text>Bonuses grow with alliance level: Science, Culture and Gold.</Text>
-		</Row>
-	</Language_en_US>
-	<Language_ru_RU>
+	<Language_RU_RU>
 		<Row Tag="TXT_KEY_ALLIANCE_GENERAL">
 			<Text>Союз</Text>
 		</Row>
@@ -45,5 +22,5 @@
 		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
 			<Text>Бонусы растут с уровнем союза: наука, культура и золото.</Text>
 		</Row>
-	</Language_ru_RU>
+	</Language_RU_RU>
 </GameData>

@@ -12,9 +12,12 @@ Copy-Item -LiteralPath $DllPath -Destination (Join-Path $ModDir 'CvGameCore_Expa
 foreach ($rel in @('UI\DiploList.lua','UI\TradeLogic.lua','UI\EUI_core_library.lua')) {
     Copy-Item -LiteralPath (Join-Path $RepoRoot $rel) -Destination (Join-Path $ModDir $rel) -Force
 }
-New-Item -ItemType Directory -Path (Join-Path $ModDir 'Gameplay\XML\Text') -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $RepoRoot 'Gameplay\XML\Text\CIV5GameTextInfos_Alliances.xml') `
-          -Destination (Join-Path $ModDir 'Gameplay\XML\Text\CIV5GameTextInfos_Alliances.xml') -Force
+foreach ($loc in @('en_US', 'RU_RU')) {
+    $dest = Join-Path $ModDir "Gameplay\XML\Text\$loc"
+    New-Item -ItemType Directory -Path $dest -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $RepoRoot "Gameplay\XML\Text\$loc\CIV5GameTextInfos_Alliances.xml") `
+              -Destination (Join-Path $dest 'CIV5GameTextInfos_Alliances.xml') -Force
+}
 Copy-Item -LiteralPath (Join-Path $RepoRoot 'MPModsPack.Civ5Pkg') -Destination $ModDir -Force
 
 Write-Output "Installed alliance MVP into $ModDir"
