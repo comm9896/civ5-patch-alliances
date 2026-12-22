@@ -23,6 +23,11 @@ jobs:
         with:
           sparse-checkout: |
             CvGameCoreDLL_Expansion2/
+            tmp/
+            UI/
+            tools/
+            Gameplay/
+            MPModsPack.Civ5Pkg
             .github/workflows/alliance-build.yml
           sparse-checkout-cone-mode: false
 
@@ -54,6 +59,12 @@ jobs:
           Start-Process -FilePath ".\redist\sdk7_1\setup.exe" -ArgumentList "/q" -Wait
           Start-Process -FilePath ".\redist\KB2519277.exe" -ArgumentList "/q" -Wait
           Set-ItemProperty -Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\Windows" -Name "CurrentInstallFolder" -Value "C:\Program Files\Microsoft SDKs\Windows\v7.1\"
+
+      - name: Validate Lua/XML/SQL
+        shell: pwsh
+        run: |
+          & .\tools\validate.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build
         shell: pwsh
