@@ -11,6 +11,9 @@ $FileList = $Files -split ','
 if (-not (Test-Path -LiteralPath $LuaDll)) { throw "Lua DLL not found: $LuaDll" }
 if ([IntPtr]::Size -ne 4) { throw "Run this script with 32-bit PowerShell (SysWOW64)." }
 
+# DllImport resolves lua51_Win32.dll from the current directory, so run from the game root.
+Push-Location -LiteralPath (Split-Path -Parent $LuaDll)
+
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -46,5 +49,6 @@ foreach ($f in $FileList) {
         [Lua51Check]::lua_close($L)
     }
 }
+Pop-Location
 $global:LuaCheckFailed = ($failed -gt 0)
 if ($global:LuaCheckFailed -and -not $NoExit) { exit 1 }

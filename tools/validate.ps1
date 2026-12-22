@@ -5,7 +5,8 @@ param(
     [switch]$ChangedOnly
 )
 
-$ErrorActionPreference = 'Stop'
+# Native git commands write warnings to stderr; do not turn those into terminating errors.
+$ErrorActionPreference = 'Continue'
 $failed = 0
 Write-Output 'STEP: start'
 
@@ -29,11 +30,14 @@ $sql   = @($files | Where-Object { $_ -like '*.sql' })
 Write-Output "STEP: files collected ($($files.Count))"
 Write-Output "=== Lua 5.1 syntax ($($lua.Count) files) ==="
 if ($lua.Count -gt 0) {
+    $luaDll = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\lua51_Win32.dll"
     if ([IntPtr]::Size -ne 4) {
         Write-Output 'SKIP Lua syntax: run this validator with 32-bit PowerShell (SysWOW64).'
+    } elseif (-not (Test-Path -LiteralPath $luaDll)) {
+        Write-Output "SKIP Lua syntax: game Lua DLL not found at $luaDll"
     } else {
         $global:LuaCheckFailed = $false
-        . (Join-Path $PSScriptRoot 'check_lua.ps1') -Files ($lua -join ',') -NoExit
+        . (Join-Path $PSScriptRoot 'check_lua.ps1') -Files ($lua -join ',') -NoExit -LuaDll $luaDll
         if ($global:LuaCheckFailed) { $failed++ }
     }
 }
