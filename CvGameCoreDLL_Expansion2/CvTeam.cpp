@@ -5164,6 +5164,55 @@ int CvTeam::getVictoryPoints() const
 }
 
 //	--------------------------------------------------------------------------------
+#ifdef CIV6_ALLIANCES
+//------------------------------------------------------------------------------
+// Display-only total of this team plus its direct allies.  Does not affect
+// engine victory checks (Variant A: scoreboard display only).
+int CvTeam::GetAllianceScore() const
+{
+	int iTotal = GetScore();
+
+	for(int iTeamLoop = 0; iTeamLoop < MAX_CIV_TEAMS; iTeamLoop++)
+	{
+		TeamTypes eOther = (TeamTypes)iTeamLoop;
+		if(eOther == GetID() || eOther == NO_TEAM || eOther >= MAX_CIV_TEAMS)
+			continue;
+		if(GetAllianceLevel(eOther) <= 0)
+			continue;
+
+		CvTeam& kOther = GET_TEAM(eOther);
+		if(!kOther.isAlive() || kOther.isMinorCiv() || kOther.isBarbarian())
+			continue;
+
+		iTotal += kOther.GetScore();
+	}
+
+	return iTotal;
+}
+
+//------------------------------------------------------------------------------
+int CvTeam::GetAllianceVictoryPoints() const
+{
+	int iTotal = getVictoryPoints();
+
+	for(int iTeamLoop = 0; iTeamLoop < MAX_CIV_TEAMS; iTeamLoop++)
+	{
+		TeamTypes eOther = (TeamTypes)iTeamLoop;
+		if(eOther == GetID() || eOther == NO_TEAM || eOther >= MAX_CIV_TEAMS)
+			continue;
+		if(GetAllianceLevel(eOther) <= 0)
+			continue;
+
+		CvTeam& kOther = GET_TEAM(eOther);
+		if(!kOther.isAlive() || kOther.isMinorCiv() || kOther.isBarbarian())
+			continue;
+
+		iTotal += kOther.getVictoryPoints();
+	}
+
+	return iTotal;
+}
+#endif
 int CvTeam::GetScore() const
 {
 	int iScore = 0;

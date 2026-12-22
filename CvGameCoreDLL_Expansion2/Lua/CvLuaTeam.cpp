@@ -128,6 +128,8 @@ void CvLuaTeam::PushMethods(lua_State* L, int t)
 	Method(GetAllianceLevel);
 	Method(GetAlliancePoints);
 	Method(CanFormAlliance);
+	Method(GetAllianceScore);
+	Method(GetAllianceVictoryPoints);
 #endif
 	Method(IsPermanentAllianceTrading);
 	Method(ChangePermanentAllianceTradingCount);
@@ -424,6 +426,17 @@ int CvLuaTeam::lGetAlliancePoints(lua_State* L)
 int CvLuaTeam::lCanFormAlliance(lua_State* L)
 {
 	return BasicLuaMethod(L, &CvTeam::CanFormAlliance);
+}
+//------------------------------------------------------------------------------
+int CvLuaTeam::lGetAllianceScore(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvTeam::GetAllianceScore);
+}
+
+//------------------------------------------------------------------------------
+int CvLuaTeam::lGetAllianceVictoryPoints(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvTeam::GetAllianceVictoryPoints);
 }
 #endif
 

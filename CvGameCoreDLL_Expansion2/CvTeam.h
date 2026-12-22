@@ -388,6 +388,10 @@ public:
 	void setVictoryAchieved(VictoryTypes eVictory, bool bValue);
 
 	int GetScore() const;
+#ifdef CIV6_ALLIANCES
+	int GetAllianceScore() const;
+	int GetAllianceVictoryPoints() const;
+#endif
 
 	int getVictoryPoints() const;
 	void changeVictoryPoints(int iChange);
