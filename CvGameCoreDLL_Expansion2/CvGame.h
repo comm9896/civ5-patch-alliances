@@ -351,6 +351,9 @@ public:
 	TeamTypes getWinner() const;
 	VictoryTypes getVictory() const;
 	void setWinner(TeamTypes eNewWinner, VictoryTypes eNewVictory);
+#ifdef CIV6_ALLIANCES
+	void UniteAllianceForVictory(TeamTypes eWinner);
+#endif
 
 	bool isVictoryAvailable(VictoryTypes eVictory) const;
 	int GetNextAvailableVictoryCompetitionRank(VictoryTypes eVictory) const;
