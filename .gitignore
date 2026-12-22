@@ -23,3 +23,6 @@ tools/bin/
 *.log
 Thumbs.db
 desktop.ini
+
+artifacts/
+

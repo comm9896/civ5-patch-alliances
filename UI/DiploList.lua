@@ -432,7 +432,10 @@ function UpdateDisplay()
 				
 				
 				local otherScoreEntries = {};
-				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_CITIES", pOtherPlayer:GetScoreFromCities()));
+				if (pOtherTeam.GetAllianceScore ~= nil and g_pTeam:GetAllianceLevel(iOtherTeam) > 0) then
+					table.insert(otherScoreEntries, Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_SCORE") .. ": " .. tostring(pOtherTeam:GetAllianceScore()));
+					table.insert(otherScoreEntries, Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_VP") .. ": " .. tostring(pOtherTeam:GetAllianceVictoryPoints()));
+				end				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_CITIES", pOtherPlayer:GetScoreFromCities()));
 				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_POPULATION", pOtherPlayer:GetScoreFromPopulation()));
 				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_LAND", pOtherPlayer:GetScoreFromLand()));
 				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_WONDERS", pOtherPlayer:GetScoreFromWonders()));

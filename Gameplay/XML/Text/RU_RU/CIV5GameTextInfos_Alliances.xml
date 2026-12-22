@@ -22,5 +22,11 @@
 		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
 			<Text>Бонусы растут с уровнем союза: наука, культура и золото.</Text>
 		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_SCORE">
+			<Text>Суммарные очки альянса</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_VP">
+			<Text>Очки победы альянса</Text>
+		</Row>
 	</Language_RU_RU>
 </GameData>

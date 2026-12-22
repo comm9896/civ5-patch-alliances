@@ -275,7 +275,12 @@ function PopulateScoreBreakdown()
 			Controls.VPLabel4:SetHide(true);		
 		end
 		Controls.Score:SetText(pPlayer:GetScore());
-		Controls.ScoreDetailsStack:CalculateSize();
+		local pActiveAllianceTeam = Teams[Game.GetActiveTeam()];
+		if (pActiveAllianceTeam ~= nil and pActiveAllianceTeam.GetAllianceScore ~= nil and pActiveAllianceTeam:GetAllianceScore() > pPlayer:GetScore()) then
+			Controls.Score:SetToolTipString(Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_SCORE") .. ": " .. tostring(pActiveAllianceTeam:GetAllianceScore()) .. "[NEWLINE]" .. Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_VP") .. ": " .. tostring(pActiveAllianceTeam:GetAllianceVictoryPoints()));
+		elseif (Controls.Score.SetToolTipString ~= nil) then
+			Controls.Score:SetToolTipString("");
+		end		Controls.ScoreDetailsStack:CalculateSize();
 		Controls.ScoreDetailsStack:ReprocessAnchoring();
 		Controls.ScoreLabelStack:CalculateSize();
 		Controls.ScoreLabelStack:ReprocessAnchoring();
