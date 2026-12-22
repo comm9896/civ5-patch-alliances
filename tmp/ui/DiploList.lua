@@ -21,7 +21,25 @@ local g_pPlayer = Players[ g_iPlayer ];
 local g_iTeam = g_pPlayer:GetTeam();
 local g_pTeam = Teams[ g_iTeam ];
 local g_WarTarget;
+local ALLIANCE_ROMAN = { [1]="I", [2]="II", [3]="III" };
 
+function GetAllianceStatusString( iOtherTeam )
+	if (g_pTeam == nil or g_pTeam.GetAllianceLevel == nil) then return nil; end
+	local iLevel = g_pTeam:GetAllianceLevel( iOtherTeam );
+	if (iLevel == nil or iLevel <= 0) then return nil; end
+	local iPoints = g_pTeam:GetAlliancePoints( iOtherTeam ) or 0;
+	return Locale.ConvertTextKey( "TXT_KEY_ALLIANCE_GENERAL" ) .. " " .. (ALLIANCE_ROMAN[iLevel] or tostring(iLevel)) .. " (" .. tostring(iPoints) .. ")";
+end
+
+function OnAllianceRClick( iPlayer )
+	if (iPlayer == nil or iPlayer == g_iPlayer) then return; end
+	if (Game.ProposeAlliance == nil) then return; end
+	local pOther = Players[ iPlayer ];
+	if (pOther == nil or not pOther:IsAlive()) then return; end
+	if (g_pTeam == nil or g_pTeam.CanFormAlliance == nil) then return; end
+	if (not g_pTeam:CanFormAlliance( pOther:GetTeam() )) then return; end
+	Game.ProposeAlliance( g_iPlayer, iPlayer );
+end
 local g_bAlwaysWar = Game.IsOption( GameOptionTypes.GAMEOPTION_ALWAYS_WAR );
 local g_bAlwaysPeace = Game.IsOption( GameOptionTypes.GAMEOPTION_ALWAYS_PEACE );
 local g_bNoChangeWar = Game.IsOption( GameOptionTypes.GAMEOPTION_NO_CHANGING_WAR_PEACE );
@@ -302,7 +320,8 @@ function UpdateDisplay()
 			if (g_pTeam:IsHasMet(iOtherTeam)) then
 			    iMajorMetCount = iMajorMetCount + 1;
 				local controlTable = g_LeaderButtonIM:GetInstance();
-
+				controlTable.LeaderButton:SetVoid1( iPlayerLoop );
+				controlTable.LeaderButton:RegisterCallback( Mouse.eRClick, OnAllianceRClick );
 				local primaryColor, secondaryColor = pOtherPlayer:GetPlayerColors();
 				local textColor = {x = primaryColor.x, y = primaryColor.y, z = primaryColor.z, w = 1};
 				local textBoxSize = controlTable.NameBox:GetSizeX() - controlTable.LeaderName:GetOffsetX();
@@ -348,7 +367,11 @@ function UpdateDisplay()
                     end
                     
             	else
-    				if( g_pTeam:IsAtWar( iOtherTeam ) ) then
+    				local strAllianceStatus = GetAllianceStatusString( iOtherTeam );
+				if (strAllianceStatus ~= nil) then
+					statusString = strAllianceStatus;
+					controlTable.DiploState:SetToolTipString( Locale.ConvertTextKey( "TXT_KEY_ALLIANCE_BONUS_TT" ) .. "[NEWLINE]" .. Locale.ConvertTextKey( "TXT_KEY_ALLIANCE_BREAK_ON_WAR" ) );
+				elseif( g_pTeam:IsAtWar( iOtherTeam ) ) then
     					if (g_bAlwaysWar) then
     						leaderButtonTooltip = AlwaysWarStr;
     					end

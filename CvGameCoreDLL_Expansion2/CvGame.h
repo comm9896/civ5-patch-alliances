@@ -263,6 +263,9 @@ public:
 	bool circumnavigationAvailable() const;
 
 	void DoFromUIDiploEvent(FromUIDiploEventTypes eEvent, PlayerTypes eAIPlayer, int iArg1, int iArg2);
+#ifdef CIV6_ALLIANCES
+	void ProposeAlliance(PlayerTypes eFromPlayer, PlayerTypes eToPlayer);
+#endif
 
 	// Diplomacy Victory
 	void DoInitDiploVictory();

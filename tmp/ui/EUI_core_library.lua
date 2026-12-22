@@ -85,7 +85,7 @@ if Game and PreGame then
 				return g_deal:AddTradeAgreement( from, item[2] )
 			end,
 			[ TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE or false ] = function()
-				print( "Error - alliance not supported by game DLL")--g_deal:AddPermamentAlliance()
+				g_deal:AddPermamentAlliance()
 			end,
 			[ TradeableItems.TRADE_ITEM_SURRENDER or false ] = function( from )
 				return g_deal:AddSurrender( from )

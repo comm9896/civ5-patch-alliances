@@ -1512,44 +1512,20 @@ function ResetDisplay()
     ---------------------------------------------------------------------------------- 
 
 	if ( Controls.UsPocketDoF ~= nil and Controls.ThemPocketDoF ~= nil) then
-		--[[if (g_bPVPTrade) then	-- Only PvP trade, with the AI there is a dedicated interface for this trade.
-		
-			strTooltip = Locale.ConvertTextKey("TXT_KEY_DIPLO_DISCUSS_MESSAGE_DEC_FRIENDSHIP_TT");
-		
-			local bDoFAllowed = g_Deal:IsPossibleToTradeItem(g_iUs, g_iThem, TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP, g_iDealDuration);
-		    
-			Controls.UsPocketDoF:SetHide(false);
-			Controls.ThemPocketDoF:SetHide(false);
-			
-			if (not bDoFAllowed) then
-				Controls.UsPocketDoF:SetDisabled(true);
-				Controls.UsPocketDoF:GetTextControl():SetColorByName("Gray_Black");
-				Controls.ThemPocketDoF:SetDisabled(true);
-				Controls.ThemPocketDoF:GetTextControl():SetColorByName("Gray_Black");
-				
-				if ( g_pUsTeam:IsAtWar( g_iThemTeam ) ) then
-					strTooltip = strTooltip .. "[NEWLINE][NEWLINE] [COLOR_WARNING_TEXT]" .. Locale.ConvertTextKey("TXT_KEY_DIPLO_DECLARATION_OF_FRIENDSHIP_AT_WAR" ) .. "[ENDCOLOR]";
-				else
-					strTooltip = strTooltip .. "[NEWLINE][NEWLINE]" .. Locale.ConvertTextKey("TXT_KEY_DIPLO_DECLARATION_OF_FRIENDSHIP_ALREADY_EXISTS" );
-				end				
-			else
-				Controls.UsPocketDoF:SetDisabled(false);
-				Controls.UsPocketDoF:GetTextControl():SetColorByName("Beige_Black");
-				Controls.ThemPocketDoF:SetDisabled(false);
-				Controls.ThemPocketDoF:GetTextControl():SetColorByName("Beige_Black");
-			end
-			
-		    Controls.UsPocketDoF:SetToolTipString(strTooltip);
-		    Controls.ThemPocketDoF:SetToolTipString(strTooltip);
-			
-		else
-			Controls.UsPocketDoF:SetHide(true);
-			Controls.ThemPocketDoF:SetHide(true);
-		end]]
-		-- REMOVE DOF
-		Controls.UsPocketDoF:SetHide(true);
-		Controls.ThemPocketDoF:SetHide(true);
-		-- REMOVE DOF END
+		-- Alliance item reuses the DoF pocket buttons.
+		local bAllianceAllowed = g_Deal:IsPossibleToTradeItem(g_iUs, g_iThem, TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE);
+		Controls.UsPocketDoF:SetHide(false);
+		Controls.ThemPocketDoF:SetHide(false);
+		Controls.UsPocketDoF:LocalizeAndSetText("TXT_KEY_ALLIANCE_PROPOSE");
+		Controls.ThemPocketDoF:LocalizeAndSetText("TXT_KEY_ALLIANCE_PROPOSE");
+		Controls.UsPocketDoF:SetDisabled(not bAllianceAllowed);
+		Controls.ThemPocketDoF:SetDisabled(not bAllianceAllowed);
+		local strAllianceTooltip = Locale.ConvertTextKey("TXT_KEY_ALLIANCE_BONUS_TT");
+		if (not bAllianceAllowed) then
+			strAllianceTooltip = Locale.ConvertTextKey("TXT_KEY_ALLIANCE_EXISTS") .. "[NEWLINE]" .. strAllianceTooltip;
+		end
+		Controls.UsPocketDoF:SetToolTipString(strAllianceTooltip);
+		Controls.ThemPocketDoF:SetToolTipString(strAllianceTooltip);
 	end
 	
     ---------------------------------------------------------------------------------- 
@@ -2217,7 +2193,7 @@ function DisplayDeal()
             
             g_UsPocketResources[ data1 ].Button:SetHide( true );
             g_ThemPocketResources[ data1 ].Button:SetHide( true );
-        elseif( TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP == itemType ) then
+        elseif( TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE == itemType or TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP == itemType ) then
 			-- Declaration of Friendship must be mutual
 			if (Controls.UsPocketDoF ~= nil) then 
 				Controls.UsPocketDoF:SetHide( true );
@@ -2577,9 +2553,8 @@ Controls.ThemTableAllowEmbassy:SetVoid1( 0 );
 function PocketDoFHandler( isUs )
 	print("PocketDoFHandler");
 	-- The Declaration of Friendship must be on both sides of the deal
-	g_Deal:AddDeclarationOfFriendship(g_iUs);
-	g_Deal:AddDeclarationOfFriendship(g_iThem);
-	
+	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE, g_iUs );
+	g_Deal:AddPermamentAlliance();	
 	DisplayDeal();
 	DoUIDealChangedByHuman();
 end
@@ -2588,8 +2563,7 @@ end
 function TableDoFHandler( isUs )
 	print("TableDoFHandler");
 	-- If removing the Declaration of Friendship, it must be removed from both sides
-	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP, g_iUs );
-	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP, g_iThem );
+	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE, g_iUs );
 	
 	DoClearTable();
 	DisplayDeal();

@@ -16414,6 +16414,24 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 		// *********************************************
 		// Player declares war on the AI
 		// *********************************************
+#ifdef CIV6_ALLIANCES
+	// Alliance proposal from a human player (no AI decision logic: accept if legal).
+	case FROM_UI_DIPLO_EVENT_HUMAN_PROPOSE_ALLIANCE:
+	{
+		PlayerTypes eProposer = (PlayerTypes)iArg1;
+		if(eProposer != NO_PLAYER && GET_TEAM(eFromTeam).CanFormAlliance(GetTeam()))
+		{
+			CvDeal kDeal;
+			kDeal.SetFromPlayer(eProposer);
+			kDeal.SetToPlayer(eMyPlayer);
+			kDeal.AddPermamentAlliance();
+
+			GC.getGame().GetGameDeals()->AddProposedDeal(kDeal);
+			GC.getGame().GetGameDeals()->FinalizeDeal(eProposer, eMyPlayer, true);
+		}
+		break;
+	}
+#endif
 	case FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR:
 	{
 		GET_TEAM(eFromTeam).declareWar(GetTeam());

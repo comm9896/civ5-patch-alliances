@@ -5511,6 +5511,18 @@ bool CvGame::circumnavigationAvailable() const
 
 //	---------------------------------------------------------------------------
 /// Message from UI to gameplay about something that should happen with regards to diplomacy
+#ifdef CIV6_ALLIANCES
+//------------------------------------------------------------------------------
+// Network-synchronized alliance proposal (routed through the FromUI diplo event).
+void CvGame::ProposeAlliance(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+{
+	if(eFromPlayer == NO_PLAYER || eToPlayer == NO_PLAYER || eFromPlayer == eToPlayer)
+		return;
+
+	DoFromUIDiploEvent(FROM_UI_DIPLO_EVENT_HUMAN_PROPOSE_ALLIANCE, eToPlayer, eFromPlayer, 0);
+}
+#endif
+
 void CvGame::DoFromUIDiploEvent(FromUIDiploEventTypes eEvent, PlayerTypes eAIPlayer, int iArg1, int iArg2)
 {
 	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
