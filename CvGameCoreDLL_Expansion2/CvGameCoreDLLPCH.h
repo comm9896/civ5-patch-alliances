@@ -95,6 +95,7 @@ typedef wchar_t          wchar;
 #include <Fireworks/FFastList.h>
 
 #include "CvGameDatabase.h"
+#define CIV6_ALLIANCES
 #include "CvGameCoreDLLUtil.h"
 #include "CvPoint.h"
 #include "CvDefines.h"
