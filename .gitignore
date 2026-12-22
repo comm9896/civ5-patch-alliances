@@ -19,6 +19,7 @@ CvGameCoreDLL_Expansion2/BuildTemp/
 
 # Validation / local tooling
 tools/tmp/
+tools/bin/
 *.log
 Thumbs.db
 desktop.ini
