@@ -3,7 +3,8 @@
 # under 32-bit PowerShell: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe
 param(
     [Parameter(Mandatory=$true)][string]$Files,
-    [string]$LuaDll = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\lua51_Win32.dll"
+    [string]$LuaDll = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\lua51_Win32.dll",
+    [switch]$NoExit
 )
 
 $FileList = $Files -split ','
@@ -45,4 +46,5 @@ foreach ($f in $FileList) {
         [Lua51Check]::lua_close($L)
     }
 }
-if ($failed -gt 0) { exit 1 }
+$global:LuaCheckFailed = ($failed -gt 0)
+if ($global:LuaCheckFailed -and -not $NoExit) { exit 1 }

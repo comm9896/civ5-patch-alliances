@@ -7,10 +7,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $failed = 0
+Write-Output 'STEP: start'
 
 # Collect files
 if ($ChangedOnly) {
     $base = (& git -C $RepoRoot merge-base HEAD main 2>$null).Trim()
+    if (-not $base) { $base = (& git -C $RepoRoot rev-list --max-parents=0 HEAD 2>$null).Trim() }
     if (-not $base) { $base = 'HEAD' }
     $names = @(& git -C $RepoRoot diff --name-only $base; & git -C $RepoRoot diff --name-only; & git -C $RepoRoot diff --cached --name-only) | Sort-Object -Unique
     $files = @($names | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path -LiteralPath $_ })
@@ -24,18 +26,19 @@ $lua   = @($files | Where-Object { $_ -like '*.lua' })
 $xml   = @($files | Where-Object { $_ -like '*.xml' -or $_ -like '*.Civ5Pkg' })
 $sql   = @($files | Where-Object { $_ -like '*.sql' })
 
+Write-Output "STEP: files collected ($($files.Count))"
 Write-Output "=== Lua 5.1 syntax ($($lua.Count) files) ==="
 if ($lua.Count -gt 0) {
-    $ps32 = 'C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
-    if (Test-Path -LiteralPath $ps32) {
-        $arg = ($lua -join ',')
-        & $ps32 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'check_lua.ps1') -Files $arg 2>&1
-        if ($LASTEXITCODE -ne 0) { $failed++ }
+    if ([IntPtr]::Size -ne 4) {
+        Write-Output 'SKIP Lua syntax: run this validator with 32-bit PowerShell (SysWOW64).'
     } else {
-        Write-Output 'SKIP: 32-bit PowerShell not found.'
+        $global:LuaCheckFailed = $false
+        . (Join-Path $PSScriptRoot 'check_lua.ps1') -Files ($lua -join ',') -NoExit
+        if ($global:LuaCheckFailed) { $failed++ }
     }
 }
 
+Write-Output 'STEP: lua done'
 Write-Output "=== XML well-formedness ($($xml.Count) files) ==="
 foreach ($f in $xml) {
     try {
@@ -47,9 +50,11 @@ foreach ($f in $xml) {
     }
 }
 
+Write-Output 'STEP: xml done'
 Write-Output "=== SQL validation ($($sql.Count) files) ==="
-& (Join-Path $PSScriptRoot 'validate_sql.ps1') -RepoRoot $RepoRoot 2>&1
-if ($LASTEXITCODE -ne 0) { $failed++ }
+$global:SqlCheckFailed = $false
+. (Join-Path $PSScriptRoot 'validate_sql.ps1') -RepoRoot $RepoRoot -NoExit
+if ($global:SqlCheckFailed) { $failed++ }
 
 if ($failed -gt 0) {
     Write-Output "VALIDATION FAILED ($failed group(s))"

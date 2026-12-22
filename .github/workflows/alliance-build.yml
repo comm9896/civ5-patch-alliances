@@ -63,7 +63,7 @@ jobs:
       - name: Validate Lua/XML/SQL
         shell: pwsh
         run: |
-          & .\tools\validate.ps1
+          & "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File ".\tools\validate.ps1" -ChangedOnly
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build

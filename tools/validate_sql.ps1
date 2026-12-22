@@ -5,8 +5,11 @@
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
     [string]$GameRoot = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
-    [string]$TempDir = "C:\Users\commander\AppData\Local\Temp\opencode"
+    [string]$TempDir = "C:\Users\commander\AppData\Local\Temp\opencode",
+    [switch]$NoExit
 )
+
+$global:SqlCheckFailed = $false
 
 $sqlite = $null
 foreach ($candidate in @($env:SQLITE3, (Join-Path $PSScriptRoot 'bin\sqlite3.exe'))) {
@@ -18,7 +21,7 @@ if (-not $sqlite) {
 }
 if (-not $sqlite) {
     Write-Output "SKIP SQL validation: sqlite3.exe not available (set SQLITE3 env var)."
-    exit 0
+    return
 }
 
 if (-not (Test-Path -LiteralPath $TempDir)) { New-Item -ItemType Directory -Path $TempDir -Force | Out-Null }
@@ -31,7 +34,7 @@ $sqlFiles = @(Get-ChildItem -LiteralPath $RepoRoot -Recurse -File -Filter '*.sql
 
 if ($sqlFiles.Count -eq 0) {
     Write-Output "OK: no SQL content in this build (nothing to validate)."
-    exit 0
+    return
 }
 
 # Seed with game schemas so INSERT INTO existing tables is really checked.
@@ -48,11 +51,11 @@ $seedFile = Join-Path $TempDir 'civ5-sql-seed.sql'
 
 $failed = 0
 & $sqlite $db ".read $seedFile" 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) { Write-Output "FAIL: cannot seed schema DB"; exit 1 }
+if ($LASTEXITCODE -ne 0) { Write-Output "FAIL: cannot seed schema DB"; $global:SqlCheckFailed = $true; return }
 
 foreach ($f in $sqlFiles) {
     $rel = $f.FullName.Substring($RepoRoot.Length + 1)
     & $sqlite $db ".bail on" "PRAGMA foreign_keys=ON;" ".read `"$($f.FullName)`"" 2>&1 | ForEach-Object { Write-Output "  $_" }
     if ($LASTEXITCODE -ne 0) { Write-Output "FAIL $rel"; $failed++ } else { Write-Output "OK $rel" }
 }
-if ($failed -gt 0) { exit 1 }
+if ($failed -gt 0) { $global:SqlCheckFailed = $true }
