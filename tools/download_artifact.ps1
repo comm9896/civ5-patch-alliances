@@ -21,6 +21,5 @@ if (-not $art) { throw 'Artifact not found' }
 if (-not (Test-Path -LiteralPath $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
 $zip = Join-Path $OutDir 'artifact.zip'
 Invoke-WebRequest -Uri $art.archive_download_url -Headers $h -OutFile $zip
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $OutDir, $true)
+Expand-Archive -LiteralPath $zip -DestinationPath $OutDir -Force
 Get-ChildItem -LiteralPath $OutDir -Recurse -File | Select-Object FullName,Length
