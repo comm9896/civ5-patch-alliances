@@ -9,7 +9,7 @@ if (-not (Test-Path -LiteralPath $DllPath)) { throw "DLL not found: $DllPath (do
 if (-not (Test-Path -LiteralPath $ModDir)) { throw "Mod folder not found: $ModDir" }
 
 Copy-Item -LiteralPath $DllPath -Destination (Join-Path $ModDir 'CvGameCore_Expansion2.dll') -Force
-foreach ($rel in @('UI\DiploList.lua','UI\TradeLogic.lua','UI\EUI_core_library.lua','UI\VictoryProgress.lua')) {
+foreach ($rel in @('UI\AllianceStrings.lua','UI\DiploList.lua','UI\TradeLogic.lua','UI\EUI_core_library.lua','UI\VictoryProgress.lua')) {
     Copy-Item -LiteralPath (Join-Path $RepoRoot $rel) -Destination (Join-Path $ModDir $rel) -Force
 }
 foreach ($loc in @('en_US', 'RU_RU')) {
