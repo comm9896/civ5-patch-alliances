@@ -1191,8 +1191,9 @@ function OnBannerClick( x, y )
 				UI.DoSelectCityAtPlot( plot );
 			end
 			
-		-- Allied city: open read-only city view
+		-- Allied city: open spy-like read-only city view
 		elseif (IsAlliedOrSameTeam(Game.GetActiveTeam(), player:GetTeam())) then
+			UI.SetCityScreenViewingMode( true );
 			UI.DoSelectCityAtPlot( plot );
 
 		-- Other player, which has been met

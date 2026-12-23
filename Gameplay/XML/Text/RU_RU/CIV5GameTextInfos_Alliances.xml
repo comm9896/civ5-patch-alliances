@@ -31,5 +31,13 @@
 		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_VP">
 			<Text>Очки победы альянса</Text>
 		</Row>
-	</Language_RU_RU>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_BUTTON">
+			<Text>Расторгнуть союз</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_TT">
+			<Text>Прекратить союз с этой цивилизацией.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BROKEN">
+			<Text>Союз расторгнут</Text>
+		</Row>	</Language_RU_RU>
 </GameData>

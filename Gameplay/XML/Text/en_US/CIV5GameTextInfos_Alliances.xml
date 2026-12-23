@@ -31,5 +31,13 @@
 		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_VP">
 			<Text>Alliance Victory Points</Text>
 		</Row>
-	</Language_en_US>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_BUTTON">
+			<Text>Break Alliance</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_TT">
+			<Text>End the alliance with this civilization.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BROKEN">
+			<Text>Alliance Broken</Text>
+		</Row>	</Language_en_US>
 </GameData>

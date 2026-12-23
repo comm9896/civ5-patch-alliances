@@ -42,6 +42,27 @@ function OnAllianceRClick( iPlayer )
 	Game.ProposeAlliance( g_iPlayer, iPlayer );
 	UpdateDisplay();
 end
+function OnAllianceButton( iPlayer )
+	if (iPlayer == nil or iPlayer == g_iPlayer) then return; end
+	if (Game.ProposeAlliance == nil) then return; end
+	local pOther = Players[ iPlayer ];
+	if (pOther == nil or not pOther:IsAlive()) then return; end
+	if (g_pTeam == nil or g_pTeam.CanFormAlliance == nil) then return; end
+	if (not g_pTeam:CanFormAlliance( pOther:GetTeam() )) then return; end
+	Game.ProposeAlliance( g_iPlayer, iPlayer );
+	UpdateDisplay();
+end
+
+function OnBreakAllianceButton( iPlayer )
+	if (iPlayer == nil or iPlayer == g_iPlayer) then return; end
+	if (Game.BreakAlliance == nil) then return; end
+	local pOther = Players[ iPlayer ];
+	if (pOther == nil or not pOther:IsAlive()) then return; end
+	if (g_pTeam == nil or g_pTeam.GetAllianceLevel == nil) then return; end
+	if (g_pTeam:GetAllianceLevel( pOther:GetTeam() ) <= 0) then return; end
+	Game.BreakAlliance( g_iPlayer, iPlayer );
+	UpdateDisplay();
+end
 local g_bAlwaysWar = Game.IsOption( GameOptionTypes.GAMEOPTION_ALWAYS_WAR );
 local g_bAlwaysPeace = Game.IsOption( GameOptionTypes.GAMEOPTION_ALWAYS_PEACE );
 local g_bNoChangeWar = Game.IsOption( GameOptionTypes.GAMEOPTION_NO_CHANGING_WAR_PEACE );
@@ -324,7 +345,14 @@ function UpdateDisplay()
 				local controlTable = g_LeaderButtonIM:GetInstance();
 				controlTable.LeaderButton:SetVoid1( iPlayerLoop );
 				controlTable.LeaderButton:RegisterCallback( Mouse.eRClick, OnAllianceRClick );
-				local primaryColor, secondaryColor = pOtherPlayer:GetPlayerColors();
+				if (controlTable.AllianceButton ~= nil) then
+					controlTable.AllianceButton:SetVoid1( iPlayerLoop );
+					controlTable.AllianceButton:RegisterCallback( Mouse.eLClick, OnAllianceButton );
+				end
+				if (controlTable.BreakAllianceButton ~= nil) then
+					controlTable.BreakAllianceButton:SetVoid1( iPlayerLoop );
+					controlTable.BreakAllianceButton:RegisterCallback( Mouse.eLClick, OnBreakAllianceButton );
+				end				local primaryColor, secondaryColor = pOtherPlayer:GetPlayerColors();
 				local textColor = {x = primaryColor.x, y = primaryColor.y, z = primaryColor.z, w = 1};
 				local textBoxSize = controlTable.NameBox:GetSizeX() - controlTable.LeaderName:GetOffsetX();
 
@@ -412,7 +440,16 @@ function UpdateDisplay()
         		else
     				controlTable.DiploState:SetHide( true );
 				end
-				
+				if (controlTable.AllianceButton ~= nil and controlTable.BreakAllianceButton ~= nil) then
+					local bCanFormAlliance = (g_pTeam.CanFormAlliance ~= nil and iOtherTeam ~= g_iTeam and g_pTeam:CanFormAlliance(iOtherTeam));
+					local iAllianceLevel = (g_pTeam.GetAllianceLevel ~= nil) and g_pTeam:GetAllianceLevel(iOtherTeam) or 0;
+					controlTable.AllianceButton:SetHide( not bCanFormAlliance );
+					controlTable.BreakAllianceButton:SetHide( iAllianceLevel <= 0 );
+					controlTable.AllianceButton:SetText( AllianceText("TXT_KEY_ALLIANCE_PROPOSE") );
+					controlTable.BreakAllianceButton:SetText( AllianceText("TXT_KEY_ALLIANCE_BREAK_BUTTON") );
+					controlTable.AllianceButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BONUS_TT") );
+					controlTable.BreakAllianceButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BREAK_TT") );
+				end				
 				-- Update diplomatic request button.
 				local localPlayer = Game.GetActivePlayer();
 				if(UI.ProposedDealExists(localPlayer, iPlayerLoop)) then
