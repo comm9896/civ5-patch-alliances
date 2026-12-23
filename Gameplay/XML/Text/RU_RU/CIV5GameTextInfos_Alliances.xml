@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <GameData>
 	<Language_RU_RU>
 		<Row Tag="TXT_KEY_ALLIANCE_GENERAL">
@@ -12,6 +12,9 @@
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_PROPOSE">
 			<Text>Предложить союз</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_FORMED">
+			<Text>Союз заключён</Text>
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_EXISTS">
 			<Text>Союз уже заключён</Text>
