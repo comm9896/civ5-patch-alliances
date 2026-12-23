@@ -16428,6 +16428,14 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 
 			GC.getGame().GetGameDeals()->AddProposedDeal(kDeal);
 			GC.getGame().GetGameDeals()->FinalizeDeal(eProposer, eMyPlayer, true);
+			CvString strAllianceMsg = Localization::Lookup("TXT_KEY_ALLIANCE_FORMED").toUTF8();
+			if(strAllianceMsg == "TXT_KEY_ALLIANCE_FORMED")
+				strAllianceMsg = "Alliance Formed";
+
+			if(GET_PLAYER(eProposer).isHuman())
+				DLLUI->AddMessage(0, eProposer, true, GC.getEVENT_MESSAGE_TIME(), strAllianceMsg);
+			if(eMyPlayer != eProposer && GET_PLAYER(eMyPlayer).isHuman())
+				DLLUI->AddMessage(0, eMyPlayer, true, GC.getEVENT_MESSAGE_TIME(), strAllianceMsg);
 		}
 		break;
 	}
