@@ -146,6 +146,9 @@ public:
 	int seeThroughLevel(bool bIncludeShubbery=true) const;
 	void changeSeeFromSight(TeamTypes eTeam, DirectionTypes eDirection, int iFromLevel, bool bIncrement, InvisibleTypes eSeeInvisible);
 	void changeAdjacentSight(TeamTypes eTeam, int iRange, bool bIncrement, InvisibleTypes eSeeInvisible, DirectionTypes eFacingDirection, bool bBasedOnUnit=true);
+#ifdef CIV6_ALLIANCES
+	void changeAdjacentSightForAllies(TeamTypes eTeam, int iRange, bool bIncrement, InvisibleTypes eSeeInvisible, DirectionTypes eFacingDirection, bool bBasedOnUnit=true);
+#endif
 #ifdef NEW_DIPLOMATS_MISSIONS
 	void changeSightInRing(TeamTypes eTeam, int iRange, bool bIncrement, InvisibleTypes eSeeInvisible);
 #endif

@@ -3211,11 +3211,66 @@ bool CvTeam::CanFormAlliance(TeamTypes eTeam) const
 }
 
 //------------------------------------------------------------------------------
+#ifdef CIV6_ALLIANCES
+//------------------------------------------------------------------------------
+// One-time transfer/removal of all existing sight between two teams when an
+// alliance is formed or broken.  Incremental movement is handled by
+// CvPlot::updateSight() -> changeAdjacentSightForAllies().
+void CvTeam::SyncAllianceSight(TeamTypes eOther, bool bAdd)
+{
+	if(eOther == NO_TEAM || eOther < 0 || eOther >= MAX_CIV_TEAMS || eOther == GetID())
+		return;
+	if(isMinorCiv() || isBarbarian())
+		return;
+
+	CvTeam& kOther = GET_TEAM(eOther);
+	if(!kOther.isAlive() || kOther.isMinorCiv() || kOther.isBarbarian())
+		return;
+
+	CvMap& kMap = GC.getMap();
+	for(int iPlotLoop = 0; iPlotLoop < kMap.numPlots(); iPlotLoop++)
+	{
+		CvPlot* pPlot = kMap.plotByIndexUnchecked(iPlotLoop);
+		if(pPlot == NULL)
+			continue;
+
+		if(pPlot->isOwned())
+		{
+			TeamTypes eOwnerTeam = pPlot->getTeam();
+			if(eOwnerTeam == GetID())
+				pPlot->changeAdjacentSight(eOther, GC.getPLOT_VISIBILITY_RANGE(), bAdd, NO_INVISIBLE, NO_DIRECTION, false);
+			else if(eOwnerTeam == eOther)
+				pPlot->changeAdjacentSight(GetID(), GC.getPLOT_VISIBILITY_RANGE(), bAdd, NO_INVISIBLE, NO_DIRECTION, false);
+		}
+
+		IDInfo* pUnitNode = pPlot->headUnitNode();
+		while(pUnitNode != NULL)
+		{
+			CvUnit* pUnit = GetPlayerUnit(*pUnitNode);
+			pUnitNode = pPlot->nextUnitNode(pUnitNode);
+			if(pUnit == NULL || !pUnit->canChangeVisibility())
+				continue;
+
+			TeamTypes eUnitTeam = pUnit->getTeam();
+			if(eUnitTeam == GetID())
+				pPlot->changeAdjacentSight(eOther, pUnit->visibilityRange(), bAdd, pUnit->getSeeInvisibleType(), pUnit->getFacingDirection(true));
+			else if(eUnitTeam == eOther)
+				pPlot->changeAdjacentSight(GetID(), pUnit->visibilityRange(), bAdd, pUnit->getSeeInvisibleType(), pUnit->getFacingDirection(true));
+		}
+	}
+
+	kMap.updateVisibility();
+	GC.GetEngineUserInterface()->setDirty(PlotData_DIRTY_BIT, true);
+	GC.GetEngineUserInterface()->setDirty(CityInfo_DIRTY_BIT, true);
+	GC.GetEngineUserInterface()->setDirty(MinimapSection_DIRTY_BIT, true);
+}
+#endif
 void CvTeam::BreakAlliance(TeamTypes eTeam)
 {
 	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS || eTeam == GetID())
 		return;
 
+	SyncAllianceSight(eTeam, false);
 	SetAllianceLevel(eTeam, 0);
 	SetAlliancePoints(eTeam, 0);
 	GET_TEAM(eTeam).SetAllianceLevel(GetID(), 0);

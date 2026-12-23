@@ -2337,6 +2337,8 @@ bool CvGameDeals::FinalizeDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, b
 
 						GET_TEAM(eFromTeam).SetAllowsOpenBordersToTeam(eToTeam, true);
 						GET_TEAM(eToTeam).SetAllowsOpenBordersToTeam(eFromTeam, true);
+
+						GET_TEAM(eFromTeam).SyncAllianceSight(eToTeam, true);
 					}
 				}
 #endif

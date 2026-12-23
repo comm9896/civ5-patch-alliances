@@ -208,6 +208,10 @@ public:
 	void ChangeAlliancePoints(TeamTypes eTeam, int iChange);
 	bool CanFormAlliance(TeamTypes eTeam) const;
 	void BreakAlliance(TeamTypes eTeam);
+#ifdef CIV6_ALLIANCES
+	void SyncAllianceSight(TeamTypes eOther, bool bAdd);
+#endif
+
 #endif
 	int getPermanentAllianceTradingCount() const;
 	bool isPermanentAllianceTrading() const;
