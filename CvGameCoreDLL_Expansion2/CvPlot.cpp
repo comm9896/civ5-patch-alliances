@@ -603,6 +603,23 @@ void CvPlot::updateVisibility()
 			}
 		}
 
+#ifdef CIV6_ALLIANCES
+		// Force allied units to render for the active team just like teammates.
+		{
+			IDInfo* pAllyUnitNode = headUnitNode();
+			while(pAllyUnitNode != NULL)
+			{
+				CvUnit* pAllyUnit = GetPlayerUnit(*pAllyUnitNode);
+				pAllyUnitNode = nextUnitNode(pAllyUnitNode);
+				if(pAllyUnit && pAllyUnit->getTeam() >= 0 && pAllyUnit->getTeam() < MAX_CIV_TEAMS &&
+				   GET_TEAM(pAllyUnit->getTeam()).GetAllianceLevel(eActiveTeam) > 0)
+				{
+					auto_ptr<ICvUnit1> pDllAllyUnit(new CvDllUnit(pAllyUnit));
+					gDLL->GameplayUnitVisibility(pDllAllyUnit.get(), true, true, 0.01f);
+				}
+			}
+		}
+#endif
 		// Must update the other layers as well
 		CvPlotManager& kPlotManager = GC.getMap().plotManager();
 		int iNumLayers = kPlotManager.GetNumLayers();
@@ -9952,6 +9969,19 @@ int CvPlot::getInvisibleVisibilityCount(TeamTypes eTeam, InvisibleTypes eInvisib
 //	--------------------------------------------------------------------------------
 bool CvPlot::isInvisibleVisible(TeamTypes eTeam, InvisibleTypes eInvisible)	const
 {
+#ifdef CIV6_ALLIANCES
+	if(eTeam >= 0 && eTeam < MAX_CIV_TEAMS)
+	{
+		for(int iAllyLoop = 0; iAllyLoop < MAX_CIV_TEAMS; iAllyLoop++)
+		{
+			TeamTypes eAlly = (TeamTypes)iAllyLoop;
+			if(eAlly == eTeam || !GET_TEAM(eAlly).isAlive())
+				continue;
+			if(GET_TEAM(eTeam).GetAllianceLevel(eAlly) > 0 && getInvisibleVisibilityCount(eAlly, eInvisible) > 0)
+				return true;
+		}
+	}
+#endif
 	return (getInvisibleVisibilityCount(eTeam, eInvisible) > 0);
 }
 

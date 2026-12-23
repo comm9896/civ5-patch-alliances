@@ -5521,6 +5521,16 @@ void CvGame::ProposeAlliance(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
 
 	DoFromUIDiploEvent(FROM_UI_DIPLO_EVENT_HUMAN_PROPOSE_ALLIANCE, eToPlayer, eFromPlayer, 0);
 }
+
+//------------------------------------------------------------------------------
+// Network-synchronized alliance break (routed through the FromUI diplo event).
+void CvGame::BreakAlliance(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+{
+	if(eFromPlayer == NO_PLAYER || eToPlayer == NO_PLAYER || eFromPlayer == eToPlayer)
+		return;
+
+	DoFromUIDiploEvent(FROM_UI_DIPLO_EVENT_HUMAN_BREAK_ALLIANCE, eToPlayer, eFromPlayer, 0);
+}
 #endif
 
 void CvGame::DoFromUIDiploEvent(FromUIDiploEventTypes eEvent, PlayerTypes eAIPlayer, int iArg1, int iArg2)

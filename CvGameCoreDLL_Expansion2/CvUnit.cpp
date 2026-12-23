@@ -15066,6 +15066,14 @@ bool CvUnit::isInvisible(TeamTypes eTeam, bool bDebug, bool bCheckCargo) const
 	{
 		return false;
 	}
+#ifdef CIV6_ALLIANCES
+	TeamTypes eUnitTeam = GET_PLAYER(getOwner()).getTeam();
+	if(eUnitTeam >= 0 && eUnitTeam < MAX_CIV_TEAMS && eTeam >= 0 && eTeam < MAX_CIV_TEAMS &&
+	   GET_TEAM(eUnitTeam).GetAllianceLevel(eTeam) > 0)
+	{
+		return false;
+	}
+#endif
 
 	if(bCheckCargo)
 	{

@@ -16440,7 +16440,22 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 		break;
 	}
 #endif
-	case FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR:
+	case FROM_UI_DIPLO_EVENT_HUMAN_BREAK_ALLIANCE:
+	{
+		PlayerTypes eProposer = (PlayerTypes)iArg1;
+		if(eProposer != NO_PLAYER && GET_TEAM(eFromTeam).GetAllianceLevel(GetTeam()) > 0)
+		{
+			GET_TEAM(eFromTeam).BreakAlliance(GetTeam());
+			CvString strBreakMsg = Localization::Lookup("TXT_KEY_ALLIANCE_BROKEN").toUTF8();
+			if(strBreakMsg == "TXT_KEY_ALLIANCE_BROKEN")
+				strBreakMsg = "Alliance Broken";
+			if(GET_PLAYER(eProposer).isHuman())
+				DLLUI->AddMessage(0, eProposer, true, GC.getEVENT_MESSAGE_TIME(), strBreakMsg);
+			if(eMyPlayer != eProposer && GET_PLAYER(eMyPlayer).isHuman())
+				DLLUI->AddMessage(0, eMyPlayer, true, GC.getEVENT_MESSAGE_TIME(), strBreakMsg);
+		}
+		break;
+	}	case FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR:
 	{
 		GET_TEAM(eFromTeam).declareWar(GetTeam());
 

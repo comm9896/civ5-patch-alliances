@@ -353,6 +353,7 @@ public:
 	void setWinner(TeamTypes eNewWinner, VictoryTypes eNewVictory);
 #ifdef CIV6_ALLIANCES
 	void UniteAllianceForVictory(TeamTypes eWinner);
+	void BreakAlliance(PlayerTypes eFromPlayer, PlayerTypes eToPlayer);
 #endif
 
 	bool isVictoryAvailable(VictoryTypes eVictory) const;

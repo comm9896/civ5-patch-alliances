@@ -167,6 +167,7 @@ void CvLuaGame::RegisterMembers(lua_State* L)
 	Method(DoFromUIDiploEvent);
 #ifdef CIV6_ALLIANCES
 	Method(ProposeAlliance);
+	Method(BreakAlliance);
 #endif
 
 	Method(IsDebugMode);
@@ -1133,6 +1134,11 @@ int CvLuaGame::lDoFromUIDiploEvent(lua_State* L)
 int CvLuaGame::lProposeAlliance(lua_State* L)
 {
 	return BasicLuaMethod(L, &CvGame::ProposeAlliance);
+}
+//------------------------------------------------------------------------------
+int CvLuaGame::lBreakAlliance(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvGame::BreakAlliance);
 }
 #endif
 //------------------------------------------------------------------------------
