@@ -1,3 +1,10 @@
+function IsAlliedOrSameTeamCityView( iTeamA, iTeamB )
+	if (iTeamA == nil or iTeamB == nil) then return false; end
+	if (iTeamA == iTeamB) then return true; end
+	local pTeamA = Teams[iTeamA];
+	if (pTeamA == nil or pTeamA.GetAllianceLevel == nil) then return false; end
+	return pTeamA:GetAllianceLevel(iTeamB) > 0;
+end
 -------------------------------------------------
 -- Game View 
 -------------------------------------------------
@@ -81,7 +88,7 @@ function CityScreenClosed()
 	-- We may get here after a player change, clear the UI if this is not the active player's city
 	local pCity = UI.GetHeadSelectedCity();
 	if pCity ~= nil then
-		if pCity:GetOwner() ~= Game.GetActivePlayer() then
+		if pCity:GetOwner() ~= Game.GetActivePlayer() and not IsAlliedOrSameTeamCityView(Game.GetActiveTeam(), Players[pCity:GetOwner()]:GetTeam()) then
 			ClearCityUIInfo();
 		end
 	end

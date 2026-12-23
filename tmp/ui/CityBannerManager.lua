@@ -10,6 +10,13 @@ include( "InstanceManager" );
 include( "InfoTooltipInclude" );
 include( "CityStateStatusHelper" );
 
+function IsAlliedOrSameTeam( iTeamA, iTeamB )
+	if (iTeamA == nil or iTeamB == nil) then return false; end
+	if (iTeamA == iTeamB) then return true; end
+	local pTeamA = Teams[iTeamA];
+	if (pTeamA == nil or pTeamA.GetAllianceLevel == nil) then return false; end
+	return pTeamA:GetAllianceLevel(iTeamB) > 0;
+end
 local g_TeamIM  = InstanceManager:new( "TeamCityBanner",  "Anchor", Controls.CityBanners );
 local g_OtherIM = InstanceManager:new( "OtherCityBanner", "Anchor", Controls.CityBanners  );
 local g_SVStrikeIM = InstanceManager:new( "SVRangeStrikeButton", "Anchor", Controls.StrategicViewStrikeButtons );
@@ -97,7 +104,7 @@ function RefreshCityBanner(cityBanner, iActiveTeam, iActivePlayer)
 	local team = Players[cityBanner.playerID]:GetTeam();
 	local isActivePlayerCity = (cityBanner.playerID == iActivePlayer);
 	local isActiveTeamCity = false;
-	if (iActiveTeam == team) then
+	if (IsAlliedOrSameTeam(iActiveTeam, team)) then
 		isActiveTeamCity = true;
 	end	
 		
@@ -643,7 +650,9 @@ function OnCityCreated( hexPos, playerID, cityID, cultureType, eraType, continen
     local gridPosX, gridPosY = ToGridFromHex( hexPos.x, hexPos.y );
 		
 	local isActiveType = false;
-	if(iActiveTeam ~= team) then
+	local bFriendlyTeam = IsAlliedOrSameTeam(iActiveTeam, team);
+	local bOwnTeam = (iActiveTeam == team);
+	if(not bFriendlyTeam) then
 	    controlTable = g_OtherIM:GetInstance();
 	    controlTable.BannerButton:RegisterCallback( Mouse.eLClick, OnBannerClick );
 	    controlTable.BannerButton:SetVoid1( gridPosX );
@@ -655,20 +664,26 @@ function OnCityCreated( hexPos, playerID, cityID, cultureType, eraType, continen
 	    controlTable.BannerButton:SetVoid1( gridPosX );
 	    controlTable.BannerButton:SetVoid2( gridPosY );
 	    
-		controlTable.EjectGarrison:RegisterCallback( Mouse.eLClick, OnEjectGarrisonClick );		
-		controlTable.EjectGarrison:SetVoid1(playerID);
-		controlTable.EjectGarrison:SetVoid2(cityID);
-		controlTable.CityRangeStrikeButton:RegisterCallback( Mouse.eLClick, OnCityRangeStrikeButtonClick );		
-		controlTable.CityRangeStrikeButton:SetVoid1(playerID);
-		controlTable.CityRangeStrikeButton:SetVoid2(cityID);
-		
-		svStrikeButton = g_SVStrikeIM:GetInstance();
-		svStrikeButton.Anchor:SetWorldPosition( HexToWorld(hexPos) );
-		svStrikeButton.CityRangeStrikeButton:RegisterCallback( Mouse.eLClick, OnCityRangeStrikeButtonClick );		
-		svStrikeButton.CityRangeStrikeButton:SetVoid1(playerID);
-		svStrikeButton.CityRangeStrikeButton:SetVoid2(cityID);
-				
-		SVInstances[playerID][cityID] = svStrikeButton;
+		if (bOwnTeam) then
+			controlTable.EjectGarrison:RegisterCallback( Mouse.eLClick, OnEjectGarrisonClick );		
+			controlTable.EjectGarrison:SetVoid1(playerID);
+			controlTable.EjectGarrison:SetVoid2(cityID);
+			controlTable.CityRangeStrikeButton:RegisterCallback( Mouse.eLClick, OnCityRangeStrikeButtonClick );		
+			controlTable.CityRangeStrikeButton:SetVoid1(playerID);
+			controlTable.CityRangeStrikeButton:SetVoid2(cityID);
+			
+			svStrikeButton = g_SVStrikeIM:GetInstance();
+			svStrikeButton.Anchor:SetWorldPosition( HexToWorld(hexPos) );
+			svStrikeButton.CityRangeStrikeButton:RegisterCallback( Mouse.eLClick, OnCityRangeStrikeButtonClick );		
+			svStrikeButton.CityRangeStrikeButton:SetVoid1(playerID);
+			svStrikeButton.CityRangeStrikeButton:SetVoid2(cityID);
+					
+			SVInstances[playerID][cityID] = svStrikeButton;
+		else
+			-- Allied city: read-only teammate-style banner, no city commands.
+			controlTable.EjectGarrison:SetHide( true );
+			controlTable.CityRangeStrikeButton:SetHide( true );
+		end
 		isActiveType = true;
 	end
 	
@@ -708,7 +723,7 @@ function CheckCityBannerRebuild( instance, iActiveTeam, iActivePlayer )
 	local cityTeam = Players[instance.playerID]:GetTeam();		
 	
     -- If the city banner was instanced for the active team and now its not or vice versa, rebuild the banner
-	local bWantActive = cityTeam == iActiveTeam;	
+	local bWantActive = IsAlliedOrSameTeam(cityTeam, iActiveTeam);	
 	if (instance.IsActiveType ~= bWantActive) then
 		-- rebuild the banner
 		local controlTable = {};
@@ -749,12 +764,17 @@ function CheckCityBannerRebuild( instance, iActiveTeam, iActivePlayer )
 		    controlTable.BannerButton:SetVoid1( gridPosX );
 		    controlTable.BannerButton:SetVoid2( gridPosY );
 	    
-			controlTable.EjectGarrison:RegisterCallback( Mouse.eLClick, OnEjectGarrisonClick );		
-			controlTable.EjectGarrison:SetVoid1(instance.playerID);
-			controlTable.EjectGarrison:SetVoid2(instance.cityID);
-			controlTable.CityRangeStrikeButton:RegisterCallback( Mouse.eLClick, OnCityRangeStrikeButtonClick );		
-			controlTable.CityRangeStrikeButton:SetVoid1(instance.playerID);
-			controlTable.CityRangeStrikeButton:SetVoid2(instance.cityID);
+			if (cityTeam == iActiveTeam) then
+				controlTable.EjectGarrison:RegisterCallback( Mouse.eLClick, OnEjectGarrisonClick );		
+				controlTable.EjectGarrison:SetVoid1(instance.playerID);
+				controlTable.EjectGarrison:SetVoid2(instance.cityID);
+				controlTable.CityRangeStrikeButton:RegisterCallback( Mouse.eLClick, OnCityRangeStrikeButtonClick );		
+				controlTable.CityRangeStrikeButton:SetVoid1(instance.playerID);
+				controlTable.CityRangeStrikeButton:SetVoid2(instance.cityID);
+			else
+				controlTable.EjectGarrison:SetHide( true );
+				controlTable.CityRangeStrikeButton:SetHide( true );
+			end
 		
 			if (SVInstances[instance.playerID] == nil) then
 				SVInstances[instance.playerID] = {}
@@ -765,6 +785,9 @@ function CheckCityBannerRebuild( instance, iActiveTeam, iActivePlayer )
 				g_SVStrikeIM:ReleaseInstance( svInstance );
 			end
 					
+			if (cityTeam ~= iActiveTeam) then
+				SVInstances[instance.playerID][instance.cityID] = nil;
+			else
 			local svStrikeButton = {};
 			svStrikeButton = g_SVStrikeIM:GetInstance();
 			svStrikeButton.Anchor:SetWorldPosition( worldPos );
@@ -773,6 +796,7 @@ function CheckCityBannerRebuild( instance, iActiveTeam, iActivePlayer )
 			svStrikeButton.CityRangeStrikeButton:SetVoid2(instance.cityID);
 		
 			SVInstances[instance.playerID][instance.cityID] = svStrikeButton;			
+			end
 		end
 		
 		controlTable.Anchor:SetWorldPosition( VecAdd( worldPos, WorldPositionOffset ) );
@@ -1168,6 +1192,10 @@ function OnBannerClick( x, y )
 				UI.DoSelectCityAtPlot( plot );
 			end
 			
+		-- Allied city: open read-only city view
+		elseif (IsAlliedOrSameTeam(Game.GetActiveTeam(), player:GetTeam())) then
+			UI.DoSelectCityAtPlot( plot );
+
 		-- Other player, which has been met
 		elseif (Teams[Game.GetActiveTeam()]:IsHasMet(player:GetTeam())) then
 			
@@ -1307,7 +1335,7 @@ function HideGarrisonRing(iX, iY, bHide)
 				local eActiveTeam = Players[Game.GetActivePlayer()]:GetTeam();
 				local eCityTeam = Players[playerID]:GetTeam();
 	
-				if eActiveTeam == eCityTeam then			
+				if IsAlliedOrSameTeam(eActiveTeam, eCityTeam) then			
 					local playerTable = Instances[ playerID ];
 					if playerTable then
 						local pBannerInstance = playerTable[ cityID ];
