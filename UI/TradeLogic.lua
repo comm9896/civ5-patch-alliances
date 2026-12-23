@@ -1,3 +1,4 @@
+include( "AllianceStrings" );
 -- edit:
 -- expandable MP Trade Panel size
 -- for vanilla UI
@@ -1516,13 +1517,13 @@ function ResetDisplay()
 		local bAllianceAllowed = g_Deal:IsPossibleToTradeItem(g_iUs, g_iThem, TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE);
 		Controls.UsPocketDoF:SetHide(false);
 		Controls.ThemPocketDoF:SetHide(false);
-		Controls.UsPocketDoF:LocalizeAndSetText("TXT_KEY_ALLIANCE_PROPOSE");
-		Controls.ThemPocketDoF:LocalizeAndSetText("TXT_KEY_ALLIANCE_PROPOSE");
+		Controls.UsPocketDoF:SetText(AllianceText("TXT_KEY_ALLIANCE_PROPOSE"));
+		Controls.ThemPocketDoF:SetText(AllianceText("TXT_KEY_ALLIANCE_PROPOSE"));
 		Controls.UsPocketDoF:SetDisabled(not bAllianceAllowed);
 		Controls.ThemPocketDoF:SetDisabled(not bAllianceAllowed);
-		local strAllianceTooltip = Locale.ConvertTextKey("TXT_KEY_ALLIANCE_BONUS_TT");
+		local strAllianceTooltip = AllianceText("TXT_KEY_ALLIANCE_BONUS_TT");
 		if (not bAllianceAllowed) then
-			strAllianceTooltip = Locale.ConvertTextKey("TXT_KEY_ALLIANCE_EXISTS") .. "[NEWLINE]" .. strAllianceTooltip;
+			strAllianceTooltip = AllianceText("TXT_KEY_ALLIANCE_EXISTS") .. "[NEWLINE]" .. strAllianceTooltip;
 		end
 		Controls.UsPocketDoF:SetToolTipString(strAllianceTooltip);
 		Controls.ThemPocketDoF:SetToolTipString(strAllianceTooltip);

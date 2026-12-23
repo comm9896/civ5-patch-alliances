@@ -1,3 +1,4 @@
+include( "AllianceStrings" );
 ----------------------------------------------------------------
 -- edit: MP voting system for EUI & vanilla UI
 ----------------------------------------------------------------
@@ -277,7 +278,7 @@ function PopulateScoreBreakdown()
 		Controls.Score:SetText(pPlayer:GetScore());
 		local pActiveAllianceTeam = Teams[Game.GetActiveTeam()];
 		if (pActiveAllianceTeam ~= nil and pActiveAllianceTeam.GetAllianceScore ~= nil and pActiveAllianceTeam:GetAllianceScore() > pPlayer:GetScore()) then
-			Controls.Score:SetToolTipString(Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_SCORE") .. ": " .. tostring(pActiveAllianceTeam:GetAllianceScore()) .. "[NEWLINE]" .. Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_VP") .. ": " .. tostring(pActiveAllianceTeam:GetAllianceVictoryPoints()));
+			Controls.Score:SetToolTipString(AllianceText("TXT_KEY_ALLIANCE_TOTAL_SCORE") .. ": " .. tostring(pActiveAllianceTeam:GetAllianceScore()) .. "[NEWLINE]" .. AllianceText("TXT_KEY_ALLIANCE_TOTAL_VP") .. ": " .. tostring(pActiveAllianceTeam:GetAllianceVictoryPoints()));
 		elseif (Controls.Score.SetToolTipString ~= nil) then
 			Controls.Score:SetToolTipString("");
 		end		Controls.ScoreDetailsStack:CalculateSize();

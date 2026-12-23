@@ -6,6 +6,7 @@ include( "SupportFunctions"  );
 include( "InstanceManager" );
 include( "InfoTooltipInclude" );
 include( "CityStateStatusHelper" );
+include( "AllianceStrings" );
 
 local m_PlayerTable = Matchmaking.GetPlayerList();
 local m_PlayerNames = {};
@@ -28,7 +29,7 @@ function GetAllianceStatusString( iOtherTeam )
 	local iLevel = g_pTeam:GetAllianceLevel( iOtherTeam );
 	if (iLevel == nil or iLevel <= 0) then return nil; end
 	local iPoints = g_pTeam:GetAlliancePoints( iOtherTeam ) or 0;
-	return Locale.ConvertTextKey( "TXT_KEY_ALLIANCE_GENERAL" ) .. " " .. (ALLIANCE_ROMAN[iLevel] or tostring(iLevel)) .. " (" .. tostring(iPoints) .. ")";
+	return AllianceText( "TXT_KEY_ALLIANCE_GENERAL" ) .. " " .. (ALLIANCE_ROMAN[iLevel] or tostring(iLevel)) .. " (" .. tostring(iPoints) .. ")";
 end
 
 function OnAllianceRClick( iPlayer )
@@ -39,6 +40,7 @@ function OnAllianceRClick( iPlayer )
 	if (g_pTeam == nil or g_pTeam.CanFormAlliance == nil) then return; end
 	if (not g_pTeam:CanFormAlliance( pOther:GetTeam() )) then return; end
 	Game.ProposeAlliance( g_iPlayer, iPlayer );
+	UpdateDisplay();
 end
 local g_bAlwaysWar = Game.IsOption( GameOptionTypes.GAMEOPTION_ALWAYS_WAR );
 local g_bAlwaysPeace = Game.IsOption( GameOptionTypes.GAMEOPTION_ALWAYS_PEACE );
@@ -370,7 +372,7 @@ function UpdateDisplay()
     				local strAllianceStatus = GetAllianceStatusString( iOtherTeam );
 				if (strAllianceStatus ~= nil) then
 					statusString = strAllianceStatus;
-					controlTable.DiploState:SetToolTipString( Locale.ConvertTextKey( "TXT_KEY_ALLIANCE_BONUS_TT" ) .. "[NEWLINE]" .. Locale.ConvertTextKey( "TXT_KEY_ALLIANCE_BREAK_ON_WAR" ) );
+					controlTable.DiploState:SetToolTipString( AllianceText( "TXT_KEY_ALLIANCE_BONUS_TT" ) .. "[NEWLINE]" .. AllianceText( "TXT_KEY_ALLIANCE_BREAK_ON_WAR" ) );
 				elseif( g_pTeam:IsAtWar( iOtherTeam ) ) then
     					if (g_bAlwaysWar) then
     						leaderButtonTooltip = AlwaysWarStr;
@@ -433,8 +435,8 @@ function UpdateDisplay()
 				
 				local otherScoreEntries = {};
 				if (pOtherTeam.GetAllianceScore ~= nil and g_pTeam:GetAllianceLevel(iOtherTeam) > 0) then
-					table.insert(otherScoreEntries, Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_SCORE") .. ": " .. tostring(pOtherTeam:GetAllianceScore()));
-					table.insert(otherScoreEntries, Locale.ConvertTextKey("TXT_KEY_ALLIANCE_TOTAL_VP") .. ": " .. tostring(pOtherTeam:GetAllianceVictoryPoints()));
+					table.insert(otherScoreEntries, AllianceText("TXT_KEY_ALLIANCE_TOTAL_SCORE") .. ": " .. tostring(pOtherTeam:GetAllianceScore()));
+					table.insert(otherScoreEntries, AllianceText("TXT_KEY_ALLIANCE_TOTAL_VP") .. ": " .. tostring(pOtherTeam:GetAllianceVictoryPoints()));
 				end				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_CITIES", pOtherPlayer:GetScoreFromCities()));
 				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_POPULATION", pOtherPlayer:GetScoreFromPopulation()));
 				table.insert(otherScoreEntries, Locale.Lookup("TXT_KEY_DIPLO_MY_SCORE_LAND", pOtherPlayer:GetScoreFromLand()));
