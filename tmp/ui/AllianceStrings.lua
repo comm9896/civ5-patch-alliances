@@ -12,7 +12,9 @@ ALLIANCE_FALLBACK = {
 	["TXT_KEY_ALLIANCE_VIEW_CITY"] = "Город союзника",
 	["TXT_KEY_ALLIANCE_EXISTS"] = "Союз уже заключён",
 	["TXT_KEY_ALLIANCE_BREAK_ON_WAR"] = "Объявление войны расторгает союз.",
-	["TXT_KEY_ALLIANCE_BONUS_TT"] = "Бонусы растут с уровнем союза: наука, культура и золото.",
+	["TXT_KEY_ALLIANCE_BONUS_TT"] = "Союз даёт открытые границы, общий обзор и доступ к городам союзника.",
+	["TXT_KEY_ALLIANCE_RETURN_TO_MAP"] = "Вернуться к карте",
+	["TXT_KEY_ALLIANCE_CITY_VIEW_TITLE"] = "Просмотр города союзника",
 	["TXT_KEY_ALLIANCE_TOTAL_SCORE"] = "Суммарные очки альянса",
 	["TXT_KEY_ALLIANCE_TOTAL_VP"] = "Очки победы альянса",
 };

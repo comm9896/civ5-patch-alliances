@@ -23,7 +23,13 @@
 			<Text>Объявление войны расторгает союз.</Text>
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
-			<Text>Бонусы растут с уровнем союза: наука, культура и золото.</Text>
+			<Text>Союз даёт открытые границы, общий обзор и доступ к городам союзника.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_RETURN_TO_MAP">
+			<Text>Вернуться к карте</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_CITY_VIEW_TITLE">
+			<Text>Просмотр города союзника</Text>
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_SCORE">
 			<Text>Суммарные очки альянса</Text>

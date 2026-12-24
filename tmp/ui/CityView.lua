@@ -1,3 +1,8 @@
+include( "AllianceStrings" );
+function AllianceCityViewText( key, fallback )
+	if (AllianceText ~= nil) then return AllianceText(key); end
+	return fallback;
+end
 function IsAlliedOrSameTeamCityView( iTeamA, iTeamB )
 	if (iTeamA == nil or iTeamB == nil) then return false; end
 	if (iTeamA == iTeamB) then return true; end
@@ -1821,7 +1826,11 @@ function OnCityViewUpdate()
 			Controls.ProductionButton:SetDisabled(true);
 			Controls.PurchaseButton:SetDisabled(true);
 			Controls.EditButton:SetHide(true);
-			Controls.EndTurnText:SetText(Locale.ConvertTextKey("TXT_KEY_CITYVIEW_RETURN_TO_ESPIONAGE"));
+			if (IsAlliedOrSameTeamCityView(Game.GetActiveTeam(), Players[pCity:GetOwner()]:GetTeam())) then
+				Controls.EndTurnText:SetText(AllianceCityViewText("TXT_KEY_ALLIANCE_RETURN_TO_MAP", "Вернуться к карте"));
+			else
+				Controls.EndTurnText:SetText(Locale.ConvertTextKey("TXT_KEY_CITYVIEW_RETURN_TO_ESPIONAGE"));
+			end
 		end
 		
 		if(UI.IsCityScreenViewingMode()) then

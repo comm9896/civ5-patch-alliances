@@ -23,7 +23,13 @@
 			<Text>Declaring war ends the alliance.</Text>
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
-			<Text>Bonuses grow with alliance level: Science, Culture and Gold.</Text>
+			<Text>Alliance grants open borders, shared vision and access to allied cities.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_RETURN_TO_MAP">
+			<Text>Return to Map</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_CITY_VIEW_TITLE">
+			<Text>Allied City View</Text>
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_SCORE">
 			<Text>Alliance Total Score</Text>
