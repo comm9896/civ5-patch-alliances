@@ -7,6 +7,12 @@
   },
   "supported": [
     {
+      "tournament_version": "12.3a",
+      "alliancepack_version": "12.3a",
+      "asset_url": "",
+      "sha256": ""
+    },
+    {
       "tournament_version": "12.2a",
       "alliancepack_version": "12.2a",
       "asset_url": "",
