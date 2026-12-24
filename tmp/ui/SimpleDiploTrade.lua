@@ -125,3 +125,70 @@ LuaEvents.TradePanelResize.Add(ApplyVerticalSizeChange)
 Controls.VerticalSizeDragArea:RegisterSliderCallback( OnEditVerticalSize );
 Controls.VerticalSizeDragArea:RegisterCallback( Mouse.eMouseEnter, OnMouseEnterDragArea );
 Controls.VerticalSizeDragArea:RegisterCallback( Mouse.eMouseExit, OnMouseExitDragArea );
+
+---------------------------------------------------------------------------------
+-- Dedicated alliance buttons in the PvP (human-human) trade screen
+---------------------------------------------------------------------------------
+function OnPvPProposeAlliance()
+	local iUs = Game.GetActivePlayer();
+	local pDeal = UI.GetScratchDeal();
+	if (pDeal == nil or Game.ProposeAlliance == nil) then return; end
+	local iThem = pDeal:GetOtherPlayer( iUs );
+	if (iThem == nil or iThem < 0 or iThem == iUs) then return; end
+	local pUsTeam = Players[iUs]:GetTeam();
+	local pThemTeam = Players[iThem]:GetTeam();
+	if (pUsTeam.CanFormAlliance == nil or not pUsTeam:CanFormAlliance(pThemTeam)) then return; end
+	Game.ProposeAlliance( iUs, iThem );
+	UpdatePvPAllianceButtons();
+end
+
+function OnPvPBreakAlliance()
+	local iUs = Game.GetActivePlayer();
+	local pDeal = UI.GetScratchDeal();
+	if (pDeal == nil or Game.BreakAlliance == nil) then return; end
+	local iThem = pDeal:GetOtherPlayer( iUs );
+	if (iThem == nil or iThem < 0 or iThem == iUs) then return; end
+	local pUsTeam = Players[iUs]:GetTeam();
+	local pThemTeam = Players[iThem]:GetTeam();
+	if (pUsTeam.GetAllianceLevel == nil or pUsTeam:GetAllianceLevel(pThemTeam) <= 0) then return; end
+	Game.BreakAlliance( iUs, iThem );
+	UpdatePvPAllianceButtons();
+end
+
+function UpdatePvPAllianceButtons()
+	if (Controls.UsPocketAlliance == nil or Controls.UsPocketBreakAlliance == nil) then return; end
+	local iUs = Game.GetActivePlayer();
+	local pDeal = UI.GetScratchDeal();
+	if (pDeal == nil) then return; end
+	local iThem = pDeal:GetOtherPlayer( iUs );
+	if (iThem == nil or iThem < 0 or iThem == iUs) then
+		Controls.UsPocketAlliance:SetHide( true );
+		Controls.UsPocketBreakAlliance:SetHide( true );
+		Controls.ThemPocketAlliance:SetHide( true );
+		Controls.ThemPocketBreakAlliance:SetHide( true );
+		return;
+	end
+	local pUsTeam = Players[iUs]:GetTeam();
+	local pThemTeam = Players[iThem]:GetTeam();
+	local bCanForm = (pUsTeam.CanFormAlliance ~= nil and pUsTeam:CanFormAlliance(pThemTeam));
+	local iLevel = (pUsTeam.GetAllianceLevel ~= nil) and pUsTeam:GetAllianceLevel(pThemTeam) or 0;
+	for _, btn in ipairs({Controls.UsPocketAlliance, Controls.ThemPocketAlliance}) do
+		btn:SetHide( not bCanForm );
+		btn:SetText( AllianceText("TXT_KEY_ALLIANCE_PROPOSE") );
+		btn:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BONUS_TT") );
+	end
+	for _, btn in ipairs({Controls.UsPocketBreakAlliance, Controls.ThemPocketBreakAlliance}) do
+		btn:SetHide( iLevel <= 0 );
+		btn:SetText( AllianceText("TXT_KEY_ALLIANCE_BREAK_BUTTON") );
+		btn:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BREAK_TT") );
+	end
+end
+
+if (Controls.UsPocketAlliance ~= nil) then
+	Controls.UsPocketAlliance:RegisterCallback( Mouse.eLClick, OnPvPProposeAlliance );
+	Controls.ThemPocketAlliance:RegisterCallback( Mouse.eLClick, OnPvPProposeAlliance );
+	Controls.UsPocketBreakAlliance:RegisterCallback( Mouse.eLClick, OnPvPBreakAlliance );
+	Controls.ThemPocketBreakAlliance:RegisterCallback( Mouse.eLClick, OnPvPBreakAlliance );
+end
+Events.OpenPlayerDealScreenEvent.Add( UpdatePvPAllianceButtons );
+Events.SerialEventGameDataDirty.Add( UpdatePvPAllianceButtons );

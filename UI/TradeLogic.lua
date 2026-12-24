@@ -1058,14 +1058,10 @@ function ResetDisplay()
     --Controls.UsPocketTradeAgreement:SetHide( false );		Trade agreement disabled for now
     --Controls.ThemPocketTradeAgreement:SetHide( false );		Trade agreement disabled for now
     if (Controls.UsPocketDoF ~= nil) then
-		Controls.UsPocketDoF:SetHide( false );
-		Controls.UsPocketDoF:RegisterCallback( Mouse.eLClick, PocketDoFHandler );
-		Controls.UsPocketDoF:SetVoid1( 1 );		
+		Controls.UsPocketDoF:SetHide( true );
 	end
     if (Controls.ThemPocketDoF ~= nil) then
-		Controls.ThemPocketDoF:SetHide( false );
-		Controls.ThemPocketDoF:RegisterCallback( Mouse.eLClick, PocketDoFHandler );
-		Controls.ThemPocketDoF:SetVoid1( 0 );
+		Controls.ThemPocketDoF:SetHide( true );
 	end
 
 	-- Propose button could have had its text changed to "ACCEPT" if the AI made an offer to the human 
@@ -1513,20 +1509,9 @@ function ResetDisplay()
     ---------------------------------------------------------------------------------- 
 
 	if ( Controls.UsPocketDoF ~= nil and Controls.ThemPocketDoF ~= nil) then
-		-- Alliance item reuses the DoF pocket buttons.
-		local bAllianceAllowed = g_Deal:IsPossibleToTradeItem(g_iUs, g_iThem, TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE);
-		Controls.UsPocketDoF:SetHide(false);
-		Controls.ThemPocketDoF:SetHide(false);
-		Controls.UsPocketDoF:SetText(AllianceText("TXT_KEY_ALLIANCE_PROPOSE"));
-		Controls.ThemPocketDoF:SetText(AllianceText("TXT_KEY_ALLIANCE_PROPOSE"));
-		Controls.UsPocketDoF:SetDisabled(not bAllianceAllowed);
-		Controls.ThemPocketDoF:SetDisabled(not bAllianceAllowed);
-		local strAllianceTooltip = AllianceText("TXT_KEY_ALLIANCE_BONUS_TT");
-		if (not bAllianceAllowed) then
-			strAllianceTooltip = AllianceText("TXT_KEY_ALLIANCE_EXISTS") .. "[NEWLINE]" .. strAllianceTooltip;
-		end
-		Controls.UsPocketDoF:SetToolTipString(strAllianceTooltip);
-		Controls.ThemPocketDoF:SetToolTipString(strAllianceTooltip);
+		-- Dedicated alliance buttons are provided by SimpleDiploTrade.xml.
+		Controls.UsPocketDoF:SetHide(true);
+		Controls.ThemPocketDoF:SetHide(true);
 	end
 	
     ---------------------------------------------------------------------------------- 
