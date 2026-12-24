@@ -2,14 +2,15 @@
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
     [string]$DllPath = (Join-Path $RepoRoot 'artifacts\CvGameCore_Expansion2.dll'),
-    [string]$ModDir = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\Assets\DLC\Tournament Mod V12.2a"
+    [string]$ModDir = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\Assets\DLC\Tournament Mod V12.2a",
+    [switch]$SkipDll
 )
 
-if (-not (Test-Path -LiteralPath $DllPath)) { throw "DLL not found: $DllPath (download CI artifact first)" }
+if (-not $SkipDll -and -not (Test-Path -LiteralPath $DllPath)) { throw "DLL not found: $DllPath (download CI artifact first)" }
 if (-not (Test-Path -LiteralPath $ModDir)) { throw "Mod folder not found: $ModDir" }
 
-Copy-Item -LiteralPath $DllPath -Destination (Join-Path $ModDir 'CvGameCore_Expansion2.dll') -Force
-foreach ($rel in @('UI\AllianceStrings.lua','UI\CityBannerManager.lua','UI\CityView.lua','UI\DiploList.lua','UI\DiploList.xml','UI\SimpleDiploTrade.lua','UI\SimpleDiploTrade.xml','UI\TradeLogic.lua','UI\EUI_core_library.lua','UI\VictoryProgress.lua')) {
+if (-not $SkipDll) { Copy-Item -LiteralPath $DllPath -Destination (Join-Path $ModDir 'CvGameCore_Expansion2.dll') -Force }
+foreach ($rel in @('UI\AllianceStrings.lua','UI\CityBannerManager.lua','UI\CityBannerManager.xml','UI\CityView.lua','UI\DiploList.lua','UI\DiploList.xml','UI\SimpleDiploTrade.lua','UI\SimpleDiploTrade.xml','UI\TradeLogic.lua','UI\EUI_core_library.lua','UI\VictoryProgress.lua')) {
     Copy-Item -LiteralPath (Join-Path $RepoRoot $rel) -Destination (Join-Path $ModDir $rel) -Force
 }
 foreach ($loc in @('en_US', 'RU_RU')) {

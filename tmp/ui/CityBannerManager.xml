@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- edited with XMLSPY v2004 rel. 2 U (http://www.xmlspy.com) by Anton Strenger (Firaxis Games) -->
 <Context>
+	<LuaContext FileName="Assets/UI/InGame/Popups/EmptyPopup" ID="EmptyPopup" Hidden="True"/>
 	<Container ID="CityBanners" Hidden="0"/>
 	<Container ID="StrategicViewStrikeButtons" Hidden="1"/>
 	<Instance Name="TeamCityBanner">

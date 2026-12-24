@@ -1195,12 +1195,18 @@ function OnBannerClick( x, y )
 				UI.DoSelectCityAtPlot( plot );
 			end
 			
-		-- Allied city: open spy-like read-only city view
+		-- Allied city: open spy-like read-only city view (same priority popup gate as EspionageOverview)
 		elseif (IsAlliedOrSameTeam(Game.GetActiveTeam(), player:GetTeam())) then
 			print("ALLIANCE_MOD: opening allied city screen for " .. tostring(city:GetName()));
+			local OnAllyCityScreenClosed = function()
+				UIManager:DequeuePopup( Controls.EmptyPopup );
+				Events.SerialEventExitCityScreen.Remove( OnAllyCityScreenClosed );
+				UI.SetCityScreenViewingMode( false );
+			end
+			UIManager:QueuePopup( Controls.EmptyPopup, PopupPriority.GenericPopup+1 );
+			Events.SerialEventExitCityScreen.Add( OnAllyCityScreenClosed );
 			UI.SetCityScreenViewingMode( true );
 			UI.DoSelectCityAtPlot( plot );
-			Events.SerialEventCityScreenDirty();
 
 		-- Other player, which has been met
 		elseif (Teams[Game.GetActiveTeam()]:IsHasMet(player:GetTeam())) then
