@@ -5070,6 +5070,13 @@ bool CvGame::CanOpenCityScreen(PlayerTypes eOpener, CvCity* pCity)
 	{
 		return true;
 	}
+#ifdef CIV6_ALLIANCES
+	// Allied partners can view each other's cities in read-only viewing mode, like with a spy.
+	else if(GET_TEAM(GET_PLAYER(eOpener).getTeam()).GetAllianceLevel(GET_PLAYER(pCity->getOwner()).getTeam()) > 0)
+	{
+		return true;
+	}
+#endif
 
 	return false;
 }
