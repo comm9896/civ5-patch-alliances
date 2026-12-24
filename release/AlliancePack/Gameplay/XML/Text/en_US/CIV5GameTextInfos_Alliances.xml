@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+	<Language_en_US>
+		<Row Tag="TXT_KEY_ALLIANCE_GENERAL">
+			<Text>Alliance</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_LEVEL">
+			<Text>Level</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_POINTS">
+			<Text>Alliance Points</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_PROPOSE">
+			<Text>Propose Alliance</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_FORMED">
+			<Text>Alliance Formed</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_EXISTS">
+			<Text>Already allied</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_ON_WAR">
+			<Text>Declaring war ends the alliance.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
+			<Text>Bonuses grow with alliance level: Science, Culture and Gold.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_SCORE">
+			<Text>Alliance Total Score</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_VP">
+			<Text>Alliance Victory Points</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_BUTTON">
+			<Text>Break Alliance</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_TT">
+			<Text>End the alliance with this civilization.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BROKEN">
+			<Text>Alliance Broken</Text>
+		</Row>		<Row Tag="TXT_KEY_ALLIANCE_VIEW_CITY">
+			<Text>View Ally City</Text>
+		</Row>
+	</Language_en_US>
+</GameData>

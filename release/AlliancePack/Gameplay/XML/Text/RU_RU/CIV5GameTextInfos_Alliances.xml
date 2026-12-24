@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+	<Language_RU_RU>
+		<Row Tag="TXT_KEY_ALLIANCE_GENERAL">
+			<Text>Союз</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_LEVEL">
+			<Text>Уровень</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_POINTS">
+			<Text>Очки союза</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_PROPOSE">
+			<Text>Предложить союз</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_FORMED">
+			<Text>Союз заключён</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_EXISTS">
+			<Text>Союз уже заключён</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_ON_WAR">
+			<Text>Объявление войны расторгает союз.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BONUS_TT">
+			<Text>Бонусы растут с уровнем союза: наука, культура и золото.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_SCORE">
+			<Text>Суммарные очки альянса</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_TOTAL_VP">
+			<Text>Очки победы альянса</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_BUTTON">
+			<Text>Расторгнуть союз</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BREAK_TT">
+			<Text>Прекратить союз с этой цивилизацией.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_BROKEN">
+			<Text>Союз расторгнут</Text>
+		</Row>		<Row Tag="TXT_KEY_ALLIANCE_VIEW_CITY">
+			<Text>Город союзника</Text>
+		</Row>
+	</Language_RU_RU>
+</GameData>

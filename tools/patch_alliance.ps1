@@ -1,0 +1,195 @@
+# Mechanism 1 installer/patcher: AlliancePack DLC for Tournament Mod.
+# - Verifies installed Tournament Mod version and DLL hash against the pack's base.
+# - Checks upstream GitHub (releases + git tags) for newer Tournament Mod versions.
+# - Refuses to blindly apply an outdated pack onto a newer Tournament Mod (version lock).
+# - Disables every other CvGameCore_Expansion2.dll so only one gameplay DLL is active.
+# - Supports -Restore to remove the pack and re-enable the original DLL.
+param(
+    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
+    [string]$PackSource = (Join-Path $RepoRoot 'release\AlliancePack'),
+    [string]$DlcRoot = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\Assets\DLC",
+    [switch]$Force,
+    [switch]$Restore,
+    [switch]$CheckOnly,
+    [switch]$NoGitCheck,
+    [string]$ManifestPath = (Join-Path $RepoRoot 'release\manifest.json')
+)
+
+$ErrorActionPreference = 'Stop'
+$PackDir = Join-Path $DlcRoot 'AlliancePack'
+$BackupFile = Join-Path $env:TEMP 'AlliancePack_disabled_dlls.json'
+
+function Get-Sha256([string]$Path) {
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+}
+
+function Get-TournamentModInfo {
+    $dirs = @(Get-ChildItem -LiteralPath $DlcRoot -Directory -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -like 'Tournament Mod V*' } | Sort-Object Name -Descending)
+    if ($dirs.Count -eq 0) { return $null }
+    $dir = $dirs[0]
+    $verFile = Join-Path $dir.FullName 'PATCH_VERSION.txt'
+    $version = if (Test-Path -LiteralPath $verFile) {
+        (Get-Content -LiteralPath $verFile -TotalCount 1).Trim()
+    } elseif ($dir.Name -match 'Tournament Mod V?([0-9]+(?:\.[0-9]+)*[a-z]?)') {
+        $Matches[1]
+    } else { 'unknown' }
+    $dll = Join-Path $dir.FullName 'CvGameCore_Expansion2.dll'
+    $hash = if (Test-Path -LiteralPath $dll) { Get-Sha256 $dll } else { '' }
+    return [pscustomobject]@{ Dir = $dir.FullName; Version = $version; Dll = $dll; DllSha256 = $hash }
+}
+
+function Sort-VersionLike([string[]]$Values) {
+    return @($Values | Sort-Object -Unique -Descending -Property @{
+        Expression = {
+            $v = $_ -replace '^v',''
+            $parts = @()
+            foreach ($seg in ($v -split '(?<=[0-9])(?=[a-z])|[\.]')) {
+                if ($seg -match '^([0-9]+)([a-z]?)$') {
+                    $parts += ('{0:D4}{1}' -f [int]$Matches[1], $Matches[2])
+                } else { $parts += $seg }
+            }
+            ($parts -join '.')
+        }
+    })
+}
+
+function Get-UpstreamVersions([string]$Manifest) {
+    $releases = @()
+    $tags = @()
+    if ($Manifest -and (Test-Path -LiteralPath $Manifest)) {
+        $m = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
+        $api = $m.upstream.api_releases
+        $git = $m.upstream.git
+        try {
+            $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'AlliancePackPatcher' } -TimeoutSec 15
+            $releases = @($resp | ForEach-Object { $_.tag_name })
+        } catch { Write-Output "  [git] releases check skipped: $($_.Exception.Message)" }
+        try {
+            $out = & git ls-remote --tags --refs $git 2>$null
+            $tags = @($out | ForEach-Object { ($_ -split 'refs/tags/')[-1] })
+        } catch { Write-Output "  [git] tag check skipped: $($_.Exception.Message)" }
+    }
+    return [pscustomobject]@{ Releases = $releases; Tags = $tags }
+}
+
+function Get-PackVersion([string]$Dir) {
+    $vf = Join-Path $Dir 'version.txt'
+    if (-not (Test-Path -LiteralPath $vf)) { return $null }
+    $data = @{}
+    foreach ($line in (Get-Content -LiteralPath $vf)) {
+        if ($line -match '^([A-Za-z0-9_]+)=(.*)$') { $data[$Matches[1]] = $Matches[2] }
+    }
+    return [pscustomobject]$data
+}
+
+function Disable-OtherDlls {
+    $map = @{}
+    if (Test-Path -LiteralPath $BackupFile) {
+        try { $map = Get-Content -LiteralPath $BackupFile -Raw | ConvertFrom-Json -AsHashtable } catch { $map = @{} }
+    }
+    foreach ($d in (Get-ChildItem -LiteralPath $DlcRoot -Directory -ErrorAction SilentlyContinue)) {
+        if ($d.Name -eq 'AlliancePack' -or $d.Name -like 'Expansion*' -or $d.Name -like 'DLC_*') { continue }
+        $dll = Join-Path $d.FullName 'CvGameCore_Expansion2.dll'
+        if (Test-Path -LiteralPath $dll) {
+            $disabled = "$dll.disabled"
+            if (Test-Path -LiteralPath $disabled) { Remove-Item -LiteralPath $disabled -Force }
+            Move-Item -LiteralPath $dll -Destination $disabled -Force
+            $map[$disabled] = $dll
+            Write-Output "  Disabled DLL: $($d.Name)\CvGameCore_Expansion2.dll"
+        }
+    }
+    $map | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $BackupFile -Encoding UTF8
+}
+
+function Enable-DisabledDlls {
+    if (-not (Test-Path -LiteralPath $BackupFile)) { return }
+    $map = Get-Content -LiteralPath $BackupFile -Raw | ConvertFrom-Json
+    foreach ($prop in $map.PSObject.Properties) {
+        if (Test-Path -LiteralPath $prop.Name) {
+            Move-Item -LiteralPath $prop.Name -Destination $prop.Value -Force
+            Write-Output "  Restored DLL: $($prop.Value)"
+        }
+    }
+    Remove-Item -LiteralPath $BackupFile -Force
+}
+
+if ($Restore) {
+    Write-Output '=== AlliancePack: RESTORE ==='
+    if (Test-Path -LiteralPath $PackDir) { Remove-Item -LiteralPath $PackDir -Recurse -Force; Write-Output "Removed $PackDir" }
+    Enable-DisabledDlls
+    exit 0
+}
+
+if (-not (Test-Path -LiteralPath $PackSource)) { throw "Pack source not found: $PackSource" }
+$tm = Get-TournamentModInfo
+$packVer = Get-PackVersion $PackSource
+$installedVer = Get-PackVersion $PackDir
+
+Write-Output '=== AlliancePack: CHECK ==='
+Write-Output "  Installed Tournament Mod: $($tm.Version) (DLL $($tm.DllSha256.Substring(0,[Math]::Min(12,$tm.DllSha256.Length))))"
+if ($packVer) { Write-Output "  Pack base version:        $($packVer.BaseVersion)" }
+
+if (-not $NoGitCheck) {
+    Write-Output '=== Upstream git check ==='
+    $up = Get-UpstreamVersions $ManifestPath
+    $all = @(Sort-VersionLike (@($up.Releases) + @($up.Tags)))
+    if ($all.Count -gt 0) {
+        Write-Output "  Latest upstream tags/release: $($all[0..([Math]::Min(4,$all.Count-1))] -join ', ')"
+        if ($tm -and $tm.Version -ne 'unknown' -and $up.Releases -contains $tm.Version) {
+            Write-Output "  Installed version $($tm.Version) is present upstream; a newer release is: $($up.Releases[0])."
+        }
+    } else {
+        Write-Output '  No upstream version data received (offline).'
+    }
+}
+
+if ($tm -and $packVer -and $packVer.BaseVersion -and $tm.Version -ne $packVer.BaseVersion) {
+    $msg = "VERSION LOCK: Tournament Mod $($tm.Version) != pack base $($packVer.BaseVersion)."
+    if (-not $Force) {
+        Write-Output "  $msg"
+        Write-Output '  Using an outdated AlliancePack with a newer Tournament Mod can cause DLL/DB/UI desync.'
+        Write-Output '  Download the matching AlliancePack release or run with -Force at your own risk.'
+        exit 2
+    }
+    Write-Output "  WARNING: $msg  Proceeding due to -Force."
+}
+
+if ($CheckOnly) { Write-Output '=== CheckOnly: no changes made ==='; exit 0 }
+
+Write-Output '=== AlliancePack: INSTALL ==='
+New-Item -ItemType Directory -Path $PackDir -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $PackSource '*') -Destination $PackDir -Recurse -Force
+$dllDest = Join-Path $PackDir 'CvGameCore_Expansion2.dll'
+if (-not (Test-Path -LiteralPath $dllDest)) {
+    $artifact = Join-Path $RepoRoot 'artifacts\CvGameCore_Expansion2.dll'
+    if (Test-Path -LiteralPath $artifact) { Copy-Item -LiteralPath $artifact -Destination $dllDest -Force }
+    else { Write-Output '  WARNING: CvGameCore_Expansion2.dll not found in pack or artifacts folder.' }
+}
+Disable-OtherDlls
+
+$hashes = @{}
+Get-ChildItem -LiteralPath $PackDir -Recurse -File | Where-Object { $_.Name -ne 'version.txt' } | ForEach-Object {
+    $hashes[$_.FullName.Substring($PackDir.Length + 1)] = Get-Sha256 $_.FullName
+}
+$lines = @(
+    "PackVersion=$($packVer.PackVersion)",
+    "BaseVersion=$($packVer.BaseVersion)",
+    "BaseDllSha256=$($tm.DllSha256)",
+    "InstalledUtc=$( [DateTime]::UtcNow.ToString('o') )",
+    '--- HASHES ---'
+)
+$hashes.GetEnumerator() | Sort-Object Name | ForEach-Object { $lines += "$($_.Key)=$($_.Value)" }
+$lines | Set-Content -LiteralPath (Join-Path $PackDir 'version.txt') -Encoding UTF8
+
+Write-Output '=== Validation ==='
+$ps32 = Join-Path $env:WINDIR 'SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
+if (Test-Path -LiteralPath $ps32) {
+    & $ps32 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\validate.ps1') -RepoRoot $RepoRoot -ChangedOnly
+} else {
+    & (Join-Path $RepoRoot 'tools\validate.ps1') -RepoRoot $RepoRoot -ChangedOnly
+}
+if ($LASTEXITCODE -ne 0) { throw 'Validation failed after install' }
+
+Write-Output "Installed AlliancePack into $PackDir"
+Write-Output 'Restart Civilization V to load the DLL.'

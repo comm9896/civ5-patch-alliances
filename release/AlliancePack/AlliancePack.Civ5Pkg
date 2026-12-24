@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Civ5Package>
+  <GUID>{7C4A9E21-3B58-4D6F-9A12-5E8C1F0B6A44}</GUID>
+	<SteamApp>235580</SteamApp>
+  <Version>1</Version>
+  <Priority>999</Priority>
+  <Key>bf6d34a0074b7ad4b1d1716475f7f7fe</Key>
+  <PTags>
+	<Tag>Version</Tag>
+  </PTags>
+  <Name>
+	<Value language="en_US">Alliance Pack (Tournament Mod Edition)</Value>
+	<Value language="ru_RU">Пакет Альянсов (для Tournament Mod)</Value>
+  </Name>
+  <Description>
+	<Value language="en_US">Civ VI-style alliance system built on Tournament Mod.</Value>
+	<Value language="ru_RU">Система альянсов по образцу Civ VI на базе Tournament Mod.</Value>
+  </Description>
+  <TextData>CIV5GameTextInfos_Alliances.xml</TextData>
+  <UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
+	<GameplaySkin>
+		<Directory>UI</Directory>
+		<Directory>Mods</Directory>
+	</GameplaySkin>
+  </UISkin>
+</Civ5Package>

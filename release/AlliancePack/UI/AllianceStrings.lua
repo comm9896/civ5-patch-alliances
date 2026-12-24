@@ -1,0 +1,25 @@
+-- Fallback localization for alliance UI.  Used only when the DLC TextData
+-- localization XML has not been loaded into the game's localization database.
+ALLIANCE_FALLBACK = {
+	["TXT_KEY_ALLIANCE_GENERAL"] = "Союз",
+	["TXT_KEY_ALLIANCE_LEVEL"] = "Уровень",
+	["TXT_KEY_ALLIANCE_POINTS"] = "Очки союза",
+	["TXT_KEY_ALLIANCE_PROPOSE"] = "Предложить союз",
+	["TXT_KEY_ALLIANCE_FORMED"] = "Союз заключён",
+	["TXT_KEY_ALLIANCE_BREAK_BUTTON"] = "Расторгнуть союз",
+	["TXT_KEY_ALLIANCE_BREAK_TT"] = "Прекратить союз с этой цивилизацией.",
+	["TXT_KEY_ALLIANCE_BROKEN"] = "Союз расторгнут",
+	["TXT_KEY_ALLIANCE_VIEW_CITY"] = "Город союзника",
+	["TXT_KEY_ALLIANCE_EXISTS"] = "Союз уже заключён",
+	["TXT_KEY_ALLIANCE_BREAK_ON_WAR"] = "Объявление войны расторгает союз.",
+	["TXT_KEY_ALLIANCE_BONUS_TT"] = "Бонусы растут с уровнем союза: наука, культура и золото.",
+	["TXT_KEY_ALLIANCE_TOTAL_SCORE"] = "Суммарные очки альянса",
+	["TXT_KEY_ALLIANCE_TOTAL_VP"] = "Очки победы альянса",
+};
+
+function AllianceText( key )
+	if (Locale ~= nil and Locale.HasTextKey ~= nil and Locale.HasTextKey(key)) then
+		return Locale.ConvertTextKey(key);
+	end
+	return ALLIANCE_FALLBACK[key] or key;
+end
