@@ -145,15 +145,39 @@ if (-not $NoGitCheck) {
     }
 }
 
+function Download-MatchingPack([string]$Version, [string]$Manifest) {
+    if (-not $Manifest -or -not (Test-Path -LiteralPath $Manifest)) { return $false }
+    $m = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
+    $entry = @($m.supported) | Where-Object { $_.tournament_version -eq $Version -and $_.asset_url } | Select-Object -First 1
+    if (-not $entry) { return $false }
+    $tmpZip = Join-Path $env:TEMP "AlliancePack_$Version.zip"
+    Write-Output "  Downloading matching AlliancePack $($entry.alliancepack_version)..."
+    Invoke-WebRequest -Uri $entry.asset_url -OutFile $tmpZip -TimeoutSec 120
+    if ($entry.sha256 -and (Get-Sha256 $tmpZip) -ne $entry.sha256) { throw 'Downloaded AlliancePack SHA256 mismatch' }
+    $tmpDir = Join-Path $env:TEMP "AlliancePack_$Version"
+    if (Test-Path -LiteralPath $tmpDir) { Remove-Item -LiteralPath $tmpDir -Recurse -Force }
+    Expand-Archive -LiteralPath $tmpZip -DestinationPath $tmpDir -Force
+    $packDirName = Join-Path $tmpDir 'AlliancePack'
+    if (-not (Test-Path -LiteralPath $packDirName)) { $packDirName = $tmpDir }
+    Copy-Item -LiteralPath (Join-Path $packDirName '*') -Destination $PackSource -Recurse -Force
+    Write-Output '  Matching AlliancePack downloaded and verified.'
+    return $true
+}
+
 if ($tm -and $packVer -and $packVer.BaseVersion -and $tm.Version -ne $packVer.BaseVersion) {
     $msg = "VERSION LOCK: Tournament Mod $($tm.Version) != pack base $($packVer.BaseVersion)."
+    $downloaded = $false
     if (-not $Force) {
+        $downloaded = Download-MatchingPack $tm.Version $ManifestPath
+    }
+    if (-not $downloaded -and -not $Force) {
         Write-Output "  $msg"
         Write-Output '  Using an outdated AlliancePack with a newer Tournament Mod can cause DLL/DB/UI desync.'
         Write-Output '  Download the matching AlliancePack release or run with -Force at your own risk.'
         exit 2
     }
-    Write-Output "  WARNING: $msg  Proceeding due to -Force."
+    if (-not $downloaded) { Write-Output "  WARNING: $msg  Proceeding due to -Force." }
+    $packVer = Get-PackVersion $PackSource
 }
 
 if ($CheckOnly) { Write-Output '=== CheckOnly: no changes made ==='; exit 0 }
