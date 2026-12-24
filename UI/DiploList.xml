@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- edited with XMLSPY v2004 rel. 2 U (http://www.xmlspy.com) by Anton Strenger (Firaxis Games) -->
 <Context ColorSet="Beige_Black_Alpha" Font="TwCenMT16" FontStyle="Shadow">
+	<LuaContext FileName="Assets/UI/InGame/Popups/EmptyPopup" ID="EmptyPopup" Hidden="True"/>
 	<!-- DiplomacyPanel this is the panel that pops up when you hit the diplo button. -->
 	<Grid Size="538,396" Anchor="R,T" Style="Grid9DetailTwo140" ConsumeMouse="1" ID="OuterGrid">
 		<Image Anchor="L,T" Offset="18,151" Texture="HorizontalTrim.dds" Size="503.5"/>
@@ -113,6 +114,7 @@
 						<TextButton Anchor="C,C" Font="TwCenMT14" ColorSet="Beige_Black_Alpha" String="{TXT_KEY_POP_CSTATE_DECLARE_WAR:upper}" FontStyle="Shadow" MouseOverStyle="SoftShadow" ConsumeMouse="1" ID="WarButton" Hidden="1"/>
 						<TextButton Anchor="C,C" Font="TwCenMT14" ColorSet="Beige_Black_Alpha" String="TXT_KEY_ALLIANCE_PROPOSE" FontStyle="Shadow" MouseOverStyle="SoftShadow" ConsumeMouse="1" ID="AllianceButton" Hidden="1"/>
 						<TextButton Anchor="C,C" Font="TwCenMT14" ColorSet="Beige_Black_Alpha" String="TXT_KEY_ALLIANCE_BREAK_BUTTON" FontStyle="Shadow" MouseOverStyle="SoftShadow" ConsumeMouse="1" ID="BreakAllianceButton" Hidden="1"/>
+						<TextButton Anchor="C,C" Font="TwCenMT14" ColorSet="Beige_Black_Alpha" String="TXT_KEY_ALLIANCE_VIEW_CITY" FontStyle="Shadow" MouseOverStyle="SoftShadow" ConsumeMouse="1" ID="ViewAllyCityButton" Hidden="1"/>
 						<Label Anchor="C,C" Offset="0,0" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="TXT_KEY_DIPLO_LEADER_NAME" ID="DiploState"/>
 						<Label Anchor="C,C" Offset="0,0" Font="TwCenMT14" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="TeamID"/>
 					</Stack>

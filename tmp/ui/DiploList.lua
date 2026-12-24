@@ -53,6 +53,24 @@ function OnAllianceButton( iPlayer )
 	UpdateDisplay();
 end
 
+function OnViewAllyCityButton( iPlayer )
+	if (iPlayer == nil) then return; end
+	local pOther = Players[ iPlayer ];
+	if (pOther == nil or not pOther:IsAlive()) then return; end
+	if (not IsAlliedOrSameTeam(Game.GetActiveTeam(), pOther:GetTeam())) then return; end
+	local city = pOther:GetCapitalCity();
+	if (city == nil) then return; end
+	print("ALLIANCE_MOD: view ally city button " .. tostring(city:GetName()));
+	local OnAllyCityScreenClosed = function()
+		UIManager:DequeuePopup( Controls.EmptyPopup );
+		Events.SerialEventExitCityScreen.Remove( OnAllyCityScreenClosed );
+		UI.SetCityScreenViewingMode( false );
+	end
+	UIManager:QueuePopup( Controls.EmptyPopup, PopupPriority.GenericPopup+1 );
+	Events.SerialEventExitCityScreen.Add( OnAllyCityScreenClosed );
+	UI.SetCityScreenViewingMode( true );
+	UI.DoSelectCityAtPlot( city:Plot() );
+end
 function OnBreakAllianceButton( iPlayer )
 	if (iPlayer == nil or iPlayer == g_iPlayer) then return; end
 	if (Game.BreakAlliance == nil) then return; end
@@ -352,6 +370,10 @@ function UpdateDisplay()
 				if (controlTable.BreakAllianceButton ~= nil) then
 					controlTable.BreakAllianceButton:SetVoid1( iPlayerLoop );
 					controlTable.BreakAllianceButton:RegisterCallback( Mouse.eLClick, OnBreakAllianceButton );
+				end
+				if (controlTable.ViewAllyCityButton ~= nil) then
+					controlTable.ViewAllyCityButton:SetVoid1( iPlayerLoop );
+					controlTable.ViewAllyCityButton:RegisterCallback( Mouse.eLClick, OnViewAllyCityButton );
 				end				local primaryColor, secondaryColor = pOtherPlayer:GetPlayerColors();
 				local textColor = {x = primaryColor.x, y = primaryColor.y, z = primaryColor.z, w = 1};
 				local textBoxSize = controlTable.NameBox:GetSizeX() - controlTable.LeaderName:GetOffsetX();
@@ -449,6 +471,11 @@ function UpdateDisplay()
 					controlTable.BreakAllianceButton:SetText( AllianceText("TXT_KEY_ALLIANCE_BREAK_BUTTON") );
 					controlTable.AllianceButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BONUS_TT") );
 					controlTable.BreakAllianceButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BREAK_TT") );
+					if (controlTable.ViewAllyCityButton ~= nil) then
+						controlTable.ViewAllyCityButton:SetHide( iAllianceLevel <= 0 );
+						controlTable.ViewAllyCityButton:SetText( AllianceText("TXT_KEY_ALLIANCE_VIEW_CITY") );
+						controlTable.ViewAllyCityButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BONUS_TT") );
+					end
 				end				
 				-- Update diplomatic request button.
 				local localPlayer = Game.GetActivePlayer();

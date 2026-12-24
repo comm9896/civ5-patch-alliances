@@ -59,7 +59,7 @@ function UpdateRangeStrikeIcon(cityBanner)
 		
 		local city = player:GetCityByID(cityBanner.cityID);
 		local controls = cityBanner.SubControls;
-	
+
 		local svStrikeButton = nil;	
 		if (SVInstances[cityBanner.playerID] ~= nil) then
 			svStrikeButton = SVInstances[cityBanner.playerID][cityBanner.cityID];
@@ -139,7 +139,10 @@ function RefreshCityBanner(cityBanner, iActiveTeam, iActivePlayer)
 	end
 	
 	local controls = cityBanner.SubControls;
-	
+	if (IsAlliedOrSameTeam(iActiveTeam, team)) then
+		controls.BannerButton:SetDisabled( false );
+		controls.BannerButton:EnableToolTip( true );
+	end	
 	-- Update colors
 	local primaryColor, secondaryColor = player:GetPlayerColors();
 	if player:IsMinorCiv() then
@@ -1197,7 +1200,7 @@ function OnBannerClick( x, y )
 			
 		-- Allied city: open spy-like read-only city view (same priority popup gate as EspionageOverview)
 		elseif (IsAlliedOrSameTeam(Game.GetActiveTeam(), player:GetTeam())) then
-			print("ALLIANCE_MOD: opening allied city screen for " .. tostring(city:GetName()));
+			print("ALLIANCE_MOD: opening allied city screen for " .. tostring(city:GetName()) .. " team=" .. tostring(Game.GetActiveTeam()) .. " cityTeam=" .. tostring(player:GetTeam()));
 			local OnAllyCityScreenClosed = function()
 				UIManager:DequeuePopup( Controls.EmptyPopup );
 				Events.SerialEventExitCityScreen.Remove( OnAllyCityScreenClosed );
@@ -1227,7 +1230,10 @@ function GarrisonComplete( cityBanner, pCity )
 	local team = Players[cityBanner.playerID]:GetTeam();
 	
 	local controls = cityBanner.SubControls;
-	if active_team == team then
+	if (IsAlliedOrSameTeam(iActiveTeam, team)) then
+		controls.BannerButton:SetDisabled( false );
+		controls.BannerButton:EnableToolTip( true );
+	end	if active_team == team then
 		controls.GarrisonFrame:SetHide(false);
 	end	
 end

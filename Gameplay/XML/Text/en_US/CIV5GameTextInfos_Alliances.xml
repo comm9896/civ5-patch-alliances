@@ -39,5 +39,8 @@
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_BROKEN">
 			<Text>Alliance Broken</Text>
-		</Row>	</Language_en_US>
+		</Row>		<Row Tag="TXT_KEY_ALLIANCE_VIEW_CITY">
+			<Text>View Ally City</Text>
+		</Row>
+	</Language_en_US>
 </GameData>

@@ -9,6 +9,7 @@ ALLIANCE_FALLBACK = {
 	["TXT_KEY_ALLIANCE_BREAK_BUTTON"] = "Расторгнуть союз",
 	["TXT_KEY_ALLIANCE_BREAK_TT"] = "Прекратить союз с этой цивилизацией.",
 	["TXT_KEY_ALLIANCE_BROKEN"] = "Союз расторгнут",
+	["TXT_KEY_ALLIANCE_VIEW_CITY"] = "Город союзника",
 	["TXT_KEY_ALLIANCE_EXISTS"] = "Союз уже заключён",
 	["TXT_KEY_ALLIANCE_BREAK_ON_WAR"] = "Объявление войны расторгает союз.",
 	["TXT_KEY_ALLIANCE_BONUS_TT"] = "Бонусы растут с уровнем союза: наука, культура и золото.",

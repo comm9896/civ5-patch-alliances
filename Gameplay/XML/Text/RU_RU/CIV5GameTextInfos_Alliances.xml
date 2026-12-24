@@ -39,5 +39,8 @@
 		</Row>
 		<Row Tag="TXT_KEY_ALLIANCE_BROKEN">
 			<Text>Союз расторгнут</Text>
-		</Row>	</Language_RU_RU>
+		</Row>		<Row Tag="TXT_KEY_ALLIANCE_VIEW_CITY">
+			<Text>Город союзника</Text>
+		</Row>
+	</Language_RU_RU>
 </GameData>
