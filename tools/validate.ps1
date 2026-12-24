@@ -15,7 +15,7 @@ if ($ChangedOnly) {
     $base = (& git -C $RepoRoot merge-base HEAD main 2>$null).Trim()
     if (-not $base) { $base = (& git -C $RepoRoot rev-list --max-parents=0 HEAD 2>$null).Trim() }
     if (-not $base) { $base = 'HEAD' }
-    $names = @(& git -C $RepoRoot diff --name-only $base; & git -C $RepoRoot diff --name-only; & git -C $RepoRoot diff --cached --name-only) | Sort-Object -Unique
+    $names = @(& git -C $RepoRoot diff --name-only $base; & git -C $RepoRoot diff --name-only; & git -C $RepoRoot diff --cached --name-only) | Where-Object { $_ -and $_.Trim().Length -gt 0 } | Sort-Object -Unique
     $files = @($names | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path -LiteralPath $_ })
 } else {
     $files = @(Get-ChildItem -LiteralPath $RepoRoot -Recurse -File -Include *.lua,*.xml,*.sql -ErrorAction SilentlyContinue |

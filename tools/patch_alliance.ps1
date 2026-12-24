@@ -35,6 +35,7 @@ function Get-TournamentModInfo {
         $Matches[1]
     } else { 'unknown' }
     $dll = Join-Path $dir.FullName 'CvGameCore_Expansion2.dll'
+    if (-not (Test-Path -LiteralPath $dll) -and (Test-Path -LiteralPath "$dll.disabled")) { $dll = "$dll.disabled" }
     $hash = if (Test-Path -LiteralPath $dll) { Get-Sha256 $dll } else { '' }
     return [pscustomobject]@{ Dir = $dir.FullName; Version = $version; Dll = $dll; DllSha256 = $hash }
 }
