@@ -16427,6 +16427,9 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 			kDeal.AddPermamentAlliance();
 
 			GC.getGame().GetGameDeals()->AddProposedDeal(kDeal);
+			// Human partner must accept the pending proposal through the normal deal UI.
+			if(GET_PLAYER(eMyPlayer).isHuman() && eMyPlayer != eProposer)
+				break;
 			GC.getGame().GetGameDeals()->FinalizeDeal(eProposer, eMyPlayer, true);
 			CvString strAllianceMsg = Localization::Lookup("TXT_KEY_ALLIANCE_FORMED").toUTF8();
 			if(strAllianceMsg == "TXT_KEY_ALLIANCE_FORMED")
@@ -16455,7 +16458,9 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 				DLLUI->AddMessage(0, eMyPlayer, true, GC.getEVENT_MESSAGE_TIME(), strBreakMsg);
 		}
 		break;
-	}	case FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR:
+	}
+
+	case FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR:
 	{
 		GET_TEAM(eFromTeam).declareWar(GetTeam());
 
