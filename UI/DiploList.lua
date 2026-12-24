@@ -53,11 +53,18 @@ function OnAllianceButton( iPlayer )
 	UpdateDisplay();
 end
 
+function IsAlliedOrSameTeamDiplo( iTeamA, iTeamB )
+	if (iTeamA == nil or iTeamB == nil) then return false; end
+	if (iTeamA == iTeamB) then return true; end
+	local pTeamA = Teams[iTeamA];
+	if (pTeamA == nil or pTeamA.GetAllianceLevel == nil) then return false; end
+	return pTeamA:GetAllianceLevel(iTeamB) > 0;
+end
 function OnViewAllyCityButton( iPlayer )
 	if (iPlayer == nil) then return; end
 	local pOther = Players[ iPlayer ];
 	if (pOther == nil or not pOther:IsAlive()) then return; end
-	if (not IsAlliedOrSameTeam(Game.GetActiveTeam(), pOther:GetTeam())) then return; end
+	if (not IsAlliedOrSameTeamDiplo(Game.GetActiveTeam(), pOther:GetTeam())) then return; end
 	local city = pOther:GetCapitalCity();
 	if (city == nil) then return; end
 	print("ALLIANCE_MOD: view ally city button " .. tostring(city:GetName()));

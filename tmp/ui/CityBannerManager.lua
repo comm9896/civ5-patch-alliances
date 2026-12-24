@@ -139,10 +139,14 @@ function RefreshCityBanner(cityBanner, iActiveTeam, iActivePlayer)
 	end
 	
 	local controls = cityBanner.SubControls;
-	if (IsAlliedOrSameTeam(iActiveTeam, team)) then
+	-- Guard team-only controls in case this banner is still OtherCityBanner.
+	if (isActiveTeamCity and controls.GarrisonFrame == nil) then
+		isActiveTeamCity = false;
+	end
+	if (IsAlliedOrSameTeam(iActiveTeam, team) and controls.BannerButton ~= nil) then
 		controls.BannerButton:SetDisabled( false );
 		controls.BannerButton:EnableToolTip( true );
-	end	
+	end
 	-- Update colors
 	local primaryColor, secondaryColor = player:GetPlayerColors();
 	if player:IsMinorCiv() then
@@ -1231,10 +1235,7 @@ function GarrisonComplete( cityBanner, pCity )
 	local team = Players[cityBanner.playerID]:GetTeam();
 	
 	local controls = cityBanner.SubControls;
-	if (IsAlliedOrSameTeam(iActiveTeam, team)) then
-		controls.BannerButton:SetDisabled( false );
-		controls.BannerButton:EnableToolTip( true );
-	end	if active_team == team then
+	if (controls.GarrisonFrame ~= nil and IsAlliedOrSameTeam(active_team, team)) then
 		controls.GarrisonFrame:SetHide(false);
 	end	
 end
