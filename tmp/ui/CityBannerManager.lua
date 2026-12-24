@@ -9,6 +9,7 @@ include( "IconSupport" );
 include( "InstanceManager" );
 include( "InfoTooltipInclude" );
 include( "CityStateStatusHelper" );
+print("ALLIANCE_MOD: CityBannerManager loaded");
 
 function IsAlliedOrSameTeam( iTeamA, iTeamB )
 	if (iTeamA == nil or iTeamB == nil) then return false; end
@@ -1170,9 +1171,12 @@ end
 ------------------------------------------------------------
 ------------------------------------------------------------
 function OnBannerClick( x, y )
+	print("ALLIANCE_MOD: OnBannerClick x=" .. tostring(x) .. " y=" .. tostring(y));
 	local plot = Map.GetPlot( x, y );
 	if plot then
-		local playerID = plot:GetOwner();
+		local city = plot:GetPlotCity();
+		if (city == nil) then return; end
+		local playerID = city:GetOwner();
 		local player = Players[playerID];
 		
 		-- Active player city
@@ -1194,8 +1198,10 @@ function OnBannerClick( x, y )
 			
 		-- Allied city: open spy-like read-only city view
 		elseif (IsAlliedOrSameTeam(Game.GetActiveTeam(), player:GetTeam())) then
+			print("ALLIANCE_MOD: opening allied city screen for " .. tostring(city:GetName()));
 			UI.SetCityScreenViewingMode( true );
 			UI.DoSelectCityAtPlot( plot );
+			Events.SerialEventCityScreenDirty();
 
 		-- Other player, which has been met
 		elseif (Teams[Game.GetActiveTeam()]:IsHasMet(player:GetTeam())) then
@@ -1463,3 +1469,15 @@ if( ContextPtr:IsHotLoad() ) then
     end
 end
 	
+
+-- Rebuild city banners when alliance state changes (GameData_DIRTY_BIT set in DLL).
+function RebuildAllCityBanners()
+	local iActivePlayer = Game.GetActivePlayer();
+	local iActiveTeam = Players[iActivePlayer]:GetTeam();
+	for iPlayer, playerCityBanners in pairs(Instances) do
+		for iCity, cityBanner in pairs(playerCityBanners) do
+			CheckCityBannerRebuild( cityBanner, iActiveTeam, iActivePlayer );
+		end
+	end
+end
+Events.SerialEventGameDataDirty.Add( RebuildAllCityBanners );
