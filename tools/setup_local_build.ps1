@@ -3,7 +3,8 @@
 param(
     [string]$CacheDir = (Join-Path $env:LOCALAPPDATA 'AllianceBuildCache'),
     [switch]$Force,
-    [switch]$SkipDownload
+    [switch]$SkipDownload,
+    [switch]$UseArchive
 )
 
 $ErrorActionPreference = 'Stop'
