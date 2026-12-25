@@ -71,7 +71,10 @@ function Download-Resumable([string]$Name, [string]$Url, [string]$Path) {
         $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
         if ($expected -gt 0 -and $have -ge $expected) { break }
         Write-Output "  $Name attempt ${attempt}: $([math]::Round($have/1MB,1)) / $([math]::Round($expected/1MB,1)) MB"
-        & $curl -L -C - --retry 5 --retry-delay 2 --retry-all-errors --max-time 900 --silent --show-error -o "$Path" "$Url" 2>&1 | Out-Null
+        $oldEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & $curl -L -C - --retry 3 --retry-delay 2 --retry-all-errors --max-time 600 --silent --show-error -o "$Path" "$Url" 2>$null
+        $ErrorActionPreference = $oldEap
     }
     $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
     if ($expected -gt 0 -and $have -lt $expected) { throw "Incomplete download of $Name ($have / $expected bytes)" }
