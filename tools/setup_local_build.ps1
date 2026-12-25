@@ -67,20 +67,62 @@ function Get-ExpectedSize([string]$Url) {
 
 function Download-Resumable([string]$Name, [string]$Url, [string]$Path) {
     $expected = Get-ExpectedSize $Url
-    for ($attempt = 1; $attempt -le 40; $attempt++) {
-        $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
-        if ($expected -gt 0 -and $have -ge $expected) { break }
-        Write-Output "  $Name attempt ${attempt}: $([math]::Round($have/1MB,1)) / $([math]::Round($expected/1MB,1)) MB"
-        $oldEap = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        & $curl -L -C - --retry 3 --retry-delay 2 --retry-all-errors --max-time 600 --silent --show-error -o "$Path" "$Url" 2>$null
-        $ErrorActionPreference = $oldEap
-    }
+    $oldEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($expected -gt 104857600) {
+            $chunks = 8
+            $chunkSize = [long][math]::Ceiling($expected / $chunks)
+            $procs = @()
+            for ($i = 0; $i -lt $chunks; $i++) {
+                $from = [long]($i * $chunkSize)
+                $to = [math]::Min($expected - 1, $from + $chunkSize - 1)
+                $want = $to - $from + 1
+                $part = "$Path.part$i"
+                $procs += [pscustomobject]@{ Part = $part; Want = $want; From = $from; To = $to }
+            }
+            for ($attempt = 1; $attempt -le 30; $attempt++) {
+                $pending = @()
+                foreach ($c in $procs) {
+                    $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
+                    if ($have -ge $c.Want) { continue }
+                    $pending += $c
+                }
+                if ($pending.Count -eq 0) { break }
+                Write-Output "  $Name attempt ${attempt}: $($pending.Count) chunk(s) remaining"
+                $jobs = @()
+                foreach ($c in $pending) {
+                    $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
+                    $rFrom = $c.From + $have
+                    $jobs += Start-Process -FilePath $curl -ArgumentList @('-L','-C','-','--retry','2','--max-time','600','--silent','--show-error','-r',"$rFrom-$($c.To)",'-o',"`"$($c.Part)`"","`"$Url`"") -PassThru
+                }
+                foreach ($j in $jobs) { $j.WaitForExit() }
+            }
+            foreach ($c in $procs) {
+                $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
+                if ($have -lt $c.Want) { throw "Incomplete chunk $($c.Part) ($have / $($c.Want))" }
+            }
+            $fs = [System.IO.File]::Create($Path)
+            try {
+                foreach ($c in $procs) {
+                    $buf = [System.IO.File]::ReadAllBytes($c.Part)
+                    $fs.Write($buf, 0, $buf.Length)
+                    Remove-Item -LiteralPath $c.Part -Force
+                }
+            } finally { $fs.Close() }
+        } else {
+            for ($attempt = 1; $attempt -le 40; $attempt++) {
+                $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
+                if ($expected -gt 0 -and $have -ge $expected) { break }
+                Write-Output "  $Name attempt ${attempt}: $([math]::Round($have/1MB,1)) / $([math]::Round($expected/1MB,1)) MB"
+                & $curl -L -C - --retry 3 --retry-delay 2 --max-time 600 --silent --show-error -o "$Path" "$Url" 2>$null
+            }
+        }
+    } finally { $ErrorActionPreference = $oldEap }
     $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
     if ($expected -gt 0 -and $have -lt $expected) { throw "Incomplete download of $Name ($have / $expected bytes)" }
     Write-Output "  $Name OK: $([math]::Round($have/1MB,1)) MB"
 }
-
 if (-not $SkipDownload) {
     foreach ($name in @('vs2008.iso', 'net4.iso', 'sdk7_1.iso', 'KB2519277.exe')) {
         $path = Join-Path $CacheDir $name
