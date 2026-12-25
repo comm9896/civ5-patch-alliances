@@ -58,21 +58,39 @@ function Find-Setup([string]$Dir, [string]$Pattern) {
     return $hit.FullName
 }
 
+function Get-ExpectedSize([string]$Url) {
+    $hdr = & $curl -sIL --max-time 30 "$Url"
+    $len = ($hdr | Select-String -Pattern '^content-length:\s*(\d+)' | Select-Object -Last 1)
+    if ($len -and $len.Matches[0].Groups[1].Value) { return [long]$len.Matches[0].Groups[1].Value }
+    return 0
+}
+
+function Download-Resumable([string]$Name, [string]$Url, [string]$Path) {
+    $expected = Get-ExpectedSize $Url
+    for ($attempt = 1; $attempt -le 40; $attempt++) {
+        $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
+        if ($expected -gt 0 -and $have -ge $expected) { break }
+        Write-Output "  $Name attempt $attempt: $([math]::Round($have/1MB,1)) / $([math]::Round($expected/1MB,1)) MB"
+        & $curl -L -C - --retry 5 --retry-delay 2 --retry-all-errors --max-time 900 --silent --show-error -o "$Path" "$Url" 2>&1 | Out-Null
+    }
+    $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
+    if ($expected -gt 0 -and $have -lt $expected) { throw "Incomplete download of $Name ($have / $expected bytes)" }
+    Write-Output "  $Name OK: $([math]::Round($have/1MB,1)) MB"
+}
+
 if (-not $SkipDownload) {
-    $downloads = @()
     foreach ($name in @('vs2008.iso', 'net4.iso', 'sdk7_1.iso', 'KB2519277.exe')) {
         $path = Join-Path $CacheDir $name
-        if ((-not (Test-Path -LiteralPath $path)) -or ((Get-Item -LiteralPath $path).Length -lt 10000) -or $Force) {
-            Write-Output "Downloading $name (parallel) ..."
-            $p = Start-Process -FilePath $curl -ArgumentList @('-L','--fail','--retry','3','--silent','--show-error','-o',"`"$path`"","`"$($urls[$name])`"") -PassThru
-            $downloads += [pscustomobject]@{ Name = $name; Proc = $p; Path = $path }
+        $need = (-not (Test-Path -LiteralPath $path)) -or $Force
+        if (-not $need) {
+            $exp = Get-ExpectedSize $urls[$name]
+            $need = ($exp -gt 0 -and (Get-Item -LiteralPath $path).Length -lt $exp)
         }
+        if ($need) { Download-Resumable $name $urls[$name] $path }
     }
-    foreach ($d in $downloads) {
-        $d.Proc.WaitForExit()
-        if ($d.Proc.ExitCode -ne 0) { throw "Failed to download $($d.Name)" }
-        Write-Output "  $($d.Name): $([math]::Round((Get-Item -LiteralPath $d.Path).Length / 1MB, 1)) MB"
-    }
+    $vsIso = Join-Path $CacheDir 'vs2008.iso'
+    $netIso = Join-Path $CacheDir 'net4.iso'
+    $sdkIso = Join-Path $CacheDir 'sdk7_1.iso'
     $vsIso = Join-Path $CacheDir 'vs2008.iso'
     $netIso = Join-Path $CacheDir 'net4.iso'
     $sdkIso = Join-Path $CacheDir 'sdk7_1.iso'
