@@ -36,13 +36,14 @@ function Invoke-GitHubBuild {
     $token = Get-GitHubToken
     $h = @{ Authorization = "Bearer $token"; 'User-Agent' = 'AllianceBuild'; Accept = 'application/vnd.github+json' }
     $dispatch = "https://api.github.com/repos/$GitHubRepo/actions/workflows/$Workflow/dispatches"
+    $before = (Get-Date).ToUniversalTime().AddSeconds(-5)
     Invoke-RestMethod -Method Post -Uri $dispatch -Headers $h -Body (@{ ref = $Branch } | ConvertTo-Json)
     Write-Output "Dispatched $Workflow on $Branch; waiting for completion..."
     $deadline = (Get-Date).AddMinutes(30)
     while ((Get-Date) -lt $deadline) {
         Start-Sleep -Seconds 20
         $runs = Invoke-RestMethod -Uri "https://api.github.com/repos/$GitHubRepo/actions/runs?per_page=5" -Headers $h
-        $run = @($runs.workflow_runs) | Where-Object { $_.head_branch -eq $Branch -and $_.status -eq 'completed' } | Select-Object -First 1
+        $run = @($runs.workflow_runs) | Where-Object { $_.head_branch -eq $Branch -and $_.status -eq 'completed' -and ([datetime]::Parse($_.created_at).ToUniversalTime() -gt $before) } | Select-Object -First 1
         if ($run) {
             Write-Output "CI finished: $($run.id) conclusion=$($run.conclusion)"
             if ($run.conclusion -ne 'success') { throw "GitHub Actions build failed: $($run.html_url)" }
