@@ -11,11 +11,21 @@ $ErrorActionPreference = 'Stop'
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 $isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
-$urls = @{
-    'vs2008.iso'    = 'https://archive.org/download/vs-2008-express-w-sp-1/VS2008-Express-w-SP1.ISO'
-    'net4.iso'      = 'https://archive.org/download/microsoftnet.framework4.0/Microsoft%20Net.Framework%204.0.iso'
-    'sdk7_1.iso'    = 'https://archive.org/download/microsoft-windows-sdk-for-windows-7-and-.net-framework-4/GRMSDKX_EN_DVD.iso'
-    'KB2519277.exe' = 'https://download.microsoft.com/download/7/5/0/75040801-126c-4591-bce4-4cd1fd1499aa/VC-Compiler-KB2519277.exe'
+$cacheBase = 'https://github.com/comm9896/civ5-patch-alliances/releases/download/toolchain-cache'
+if ($UseArchive) {
+    $urls = @{
+        'vs2008.iso'    = 'https://archive.org/download/vs-2008-express-w-sp-1/VS2008-Express-w-SP1.ISO'
+        'net4.iso'      = 'https://archive.org/download/microsoftnet.framework4.0/Microsoft%20Net.Framework%204.0.iso'
+        'sdk7_1.iso'    = 'https://archive.org/download/microsoft-windows-sdk-for-windows-7-and-.net-framework-4/GRMSDKX_EN_DVD.iso'
+        'KB2519277.exe' = 'https://download.microsoft.com/download/7/5/0/75040801-126c-4591-bce4-4cd1fd1499aa/VC-Compiler-KB2519277.exe'
+    }
+} else {
+    $urls = @{
+        'vs2008.iso'    = "$cacheBase/vs2008.iso"
+        'net4.iso'      = "$cacheBase/net4.iso"
+        'sdk7_1.iso'    = "$cacheBase/sdk7_1.iso"
+        'KB2519277.exe' = "$cacheBase/KB2519277.exe"
+    }
 }
 
 New-Item -ItemType Directory -Path $CacheDir -Force | Out-Null
