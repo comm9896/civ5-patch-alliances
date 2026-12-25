@@ -59,10 +59,23 @@ function Find-Setup([string]$Dir, [string]$Pattern) {
 }
 
 if (-not $SkipDownload) {
-    $vsIso = Get-CachedFile 'vs2008.iso' $urls['vs2008.iso']
-    $netIso = Get-CachedFile 'net4.iso' $urls['net4.iso']
-    $sdkIso = Get-CachedFile 'sdk7_1.iso' $urls['sdk7_1.iso']
-    $kb = Get-CachedFile 'KB2519277.exe' $urls['KB2519277.exe']
+    $downloads = @()
+    foreach ($name in @('vs2008.iso', 'net4.iso', 'sdk7_1.iso', 'KB2519277.exe')) {
+        $path = Join-Path $CacheDir $name
+        if ((-not (Test-Path -LiteralPath $path)) -or ((Get-Item -LiteralPath $path).Length -lt 10000) -or $Force) {
+            Write-Output "Downloading $name (parallel) ..."
+            $p = Start-Process -FilePath $curl -ArgumentList @('-L','--fail','--retry','3','--silent','--show-error','-o',"`"$path`"","`"$($urls[$name])`"") -PassThru
+            $downloads += [pscustomobject]@{ Name = $name; Proc = $p; Path = $path }
+        }
+    }
+    foreach ($d in $downloads) {
+        $d.Proc.WaitForExit()
+        if ($d.Proc.ExitCode -ne 0) { throw "Failed to download $($d.Name)" }
+        Write-Output "  $($d.Name): $([math]::Round((Get-Item -LiteralPath $d.Path).Length / 1MB, 1)) MB"
+    }
+    $vsIso = Join-Path $CacheDir 'vs2008.iso'
+    $netIso = Join-Path $CacheDir 'net4.iso'
+    $sdkIso = Join-Path $CacheDir 'sdk7_1.iso'
     $vsDir = Expand-Iso $vsIso (Join-Path $CacheDir 'extracted\vs2008')
     $netDir = Expand-Iso $netIso (Join-Path $CacheDir 'extracted\net4')
     $sdkDir = Expand-Iso $sdkIso (Join-Path $CacheDir 'extracted\sdk7_1')
