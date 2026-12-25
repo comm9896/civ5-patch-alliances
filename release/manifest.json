@@ -1,22 +1,22 @@
 ﻿{
-  "schema": 1,
-  "product": "AlliancePack (Tournament Mod Edition)",
-  "upstream": {
-    "git": "https://github.com/catscatsforever/Civ5-Patch.git",
-    "api_releases": "https://api.github.com/repos/catscatsforever/Civ5-Patch/releases?per_page=10"
-  },
-  "supported": [
-    {
-      "tournament_version": "12.3a",
-      "alliancepack_version": "12.3a",
-      "asset_url": "https://github.com/comm9896/civ5-patch-alliances/releases/download/alliancepack-12.3a/AlliancePack_12.3a.zip",
-      "sha256": "6CDBD72A5FFB000B385EE3AB07BEBDEC08120644AB8B845706B30870EF3A939A"
-    },
-    {
-      "tournament_version": "12.2a",
-      "alliancepack_version": "12.2a",
-      "asset_url": "",
-      "sha256": ""
-    }
-  ]
+    "schema":  1,
+    "product":  "AlliancePack (Tournament Mod Edition)",
+    "upstream":  {
+                     "git":  "https://github.com/catscatsforever/Civ5-Patch.git",
+                     "api_releases":  "https://api.github.com/repos/catscatsforever/Civ5-Patch/releases?per_page=10"
+                 },
+    "supported":  [
+                      {
+                          "tournament_version":  "12.3a",
+                          "alliancepack_version":  "12.3a",
+                          "asset_url":  "https://github.com/comm9896/civ5-patch-alliances/releases/download/alliancepack-12.3a/AlliancePack_12.3a.zip",
+                          "sha256":  "64974C5701A11237262A8655DEA89BCE152B893517BADEBB5707D18833388701"
+                      },
+                      {
+                          "tournament_version":  "12.2a",
+                          "alliancepack_version":  "12.2a",
+                          "asset_url":  "",
+                          "sha256":  ""
+                      }
+                  ]
 }

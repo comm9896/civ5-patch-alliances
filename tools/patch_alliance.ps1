@@ -188,7 +188,10 @@ Copy-Item -LiteralPath (Join-Path $PackSource '*') -Destination $PackDir -Recurs
 $dllDest = Join-Path $PackDir 'CvGameCore_Expansion2.dll'
 if (-not (Test-Path -LiteralPath $dllDest)) {
     $artifact = Join-Path $RepoRoot 'artifacts\CvGameCore_Expansion2.dll'
-    if (Test-Path -LiteralPath $artifact) { Copy-Item -LiteralPath $artifact -Destination $dllDest -Force }
+    if (Test-Path -LiteralPath $artifact) {
+        try { Copy-Item -LiteralPath $artifact -Destination $dllDest -Force -ErrorAction Stop }
+        catch { throw "Cannot copy DLL (game may be running): $($_.Exception.Message)" }
+    }
     else { Write-Output '  WARNING: CvGameCore_Expansion2.dll not found in pack or artifacts folder.' }
 }
 Disable-OtherDlls
