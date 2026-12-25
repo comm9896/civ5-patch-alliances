@@ -1,0 +1,31 @@
+name: Toolchain ISO cache
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cache:
+    runs-on: windows-2022
+    steps:
+      - name: Download toolchain files (fast runner network)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path toolchain -Force | Out-Null
+          $urls = @{
+            'vs2008.iso' = 'https://archive.org/download/vs-2008-express-w-sp-1/VS2008-Express-w-SP1.ISO'
+            'net4.iso' = 'https://archive.org/download/microsoftnet.framework4.0/Microsoft%20Net.Framework%204.0.iso'
+            'sdk7_1.iso' = 'https://archive.org/download/microsoft-windows-sdk-for-windows-7-and-.net-framework-4/GRMSDKX_EN_DVD.iso'
+            'KB2519277.exe' = 'https://download.microsoft.com/download/7/5/0/75040801-126c-4591-bce4-4cd1fd1499aa/VC-Compiler-KB2519277.exe'
+          }
+          foreach ($name in $urls.Keys) {
+            Write-Output "Downloading $name ..."
+            Invoke-WebRequest -Uri $urls[$name] -OutFile (Join-Path 'toolchain' $name)
+          }
+          Get-ChildItem toolchain | Select-Object Name, Length
+
+      - name: Publish to toolchain-cache release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create toolchain-cache --title "Local build toolchain cache" --notes "VS2008 Express SP1, .NET 4, Windows SDK 7.1, KB2519277 for local v90 builds" toolchain/* || gh release upload toolchain-cache toolchain/* --clobber
