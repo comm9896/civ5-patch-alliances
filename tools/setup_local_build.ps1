@@ -94,9 +94,17 @@ function Download-Resumable([string]$Name, [string]$Url, [string]$Path) {
                 foreach ($c in $pending) {
                     $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
                     $rFrom = $c.From + $have
-                    $jobs += Start-Process -FilePath $curl -ArgumentList @('-L','-C','-','--retry','2','--max-time','600','--silent','--show-error','-r',"$rFrom-$($c.To)",'-o',"`"$($c.Part)`"","`"$Url`"") -PassThru
+                    $jobs += Start-Process -FilePath $curl -ArgumentList @('-L','--retry','2','--max-time','600','--silent','--show-error','-r',"$rFrom-$($c.To)",'-o',"`"$($c.Part).tmp`"","`"$Url`"") -PassThru
                 }
                 foreach ($j in $jobs) { $j.WaitForExit() }
+                foreach ($c in $pending) {
+                    $tmpPart = "$($c.Part).tmp"
+                    if (Test-Path -LiteralPath $tmpPart) {
+                        $fs = [System.IO.File]::Open($c.Part, [System.IO.FileMode]::Append)
+                        try { $buf = [System.IO.File]::ReadAllBytes($tmpPart); $fs.Write($buf, 0, $buf.Length) } finally { $fs.Close() }
+                        Remove-Item -LiteralPath $tmpPart -Force
+                    }
+                }
             }
             foreach ($c in $procs) {
                 $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
