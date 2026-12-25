@@ -160,8 +160,15 @@ function Download-MatchingPack([string]$Version, [string]$Manifest) {
     $tmpDir = Join-Path $env:TEMP "AlliancePack_$Version"
     if (Test-Path -LiteralPath $tmpDir) { Remove-Item -LiteralPath $tmpDir -Recurse -Force }
     Expand-Archive -LiteralPath $tmpZip -DestinationPath $tmpDir -Force
-    $packDirName = Join-Path $tmpDir 'AlliancePack'
-    if (-not (Test-Path -LiteralPath $packDirName)) { $packDirName = $tmpDir }
+    # Full release layout: release\AlliancePack\; legacy layout: AlliancePack\ or zip root.
+    $candidates = @(
+        (Join-Path $tmpDir 'release\AlliancePack'),
+        (Join-Path $tmpDir 'AlliancePack'),
+        $tmpDir
+    )
+    $packDirName = $candidates | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'AlliancePack.Civ5Pkg') } | Select-Object -First 1
+    if (-not $packDirName) { throw 'Downloaded AlliancePack archive has no AlliancePack.Civ5Pkg' }
+    New-Item -ItemType Directory -Path $PackSource -Force | Out-Null
     Copy-Item -Path (Join-Path $packDirName '*') -Destination $PackSource -Recurse -Force -ErrorAction Stop
     Write-Output '  Matching AlliancePack downloaded and verified.'
     return $true
@@ -214,11 +221,13 @@ $hashes.GetEnumerator() | Sort-Object Name | ForEach-Object { $lines += "$($_.Ke
 $lines | Set-Content -LiteralPath (Join-Path $PackDir 'version.txt') -Encoding UTF8
 
 Write-Output '=== Validation ==='
+$valArgs = @()
+if (Test-Path -LiteralPath (Join-Path $RepoRoot '.git')) { $valArgs += '-ChangedOnly' }
 $ps32 = Join-Path $env:WINDIR 'SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
 if (Test-Path -LiteralPath $ps32) {
-    & $ps32 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\validate.ps1') -RepoRoot $RepoRoot -ChangedOnly
+    & $ps32 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\validate.ps1') -RepoRoot $RepoRoot @valArgs
 } else {
-    & (Join-Path $RepoRoot 'tools\validate.ps1') -RepoRoot $RepoRoot -ChangedOnly
+    & (Join-Path $RepoRoot 'tools\validate.ps1') -RepoRoot $RepoRoot @valArgs
 }
 if ($LASTEXITCODE -ne 0) { throw 'Validation failed after install' }
 

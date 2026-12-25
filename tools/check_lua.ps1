@@ -10,7 +10,7 @@ param(
 $FileList = $Files -split ','
 . (Join-Path $PSScriptRoot 'common_paths.ps1')
 if (-not $LuaDll) { $LuaDll = $Civ5LuaDll }
-if (-not (Test-Path -LiteralPath )) { throw "Lua DLL not found: $LuaDll" }
+if (-not (Test-Path -LiteralPath $LuaDll)) { throw "Lua DLL not found: $LuaDll" }
 if ([IntPtr]::Size -ne 4) { throw "Run this script with 32-bit PowerShell (SysWOW64)." }
 
 # DllImport resolves lua51_Win32.dll from the current directory, so run from the game root.

@@ -24,29 +24,27 @@
 
 ---
 
-## Установка
+## Установка (полный релиз)
 
-1. Установите **Tournament Mod 12.3a** как обычно.
-2. Запустите `tools\Обновить Альянсы.bat` (обёртка над `tools\patch_alliance.ps1`).
+Скачайте **`AlliancePack_12.3a_Full.zip`** из [релиза](https://github.com/comm9896/civ5-patch-alliances/releases/tag/alliancepack-12.3a) — архив содержит **всё необходимое** (DLC с готовой DLL, UI, локализацию, установщик, README, manifest); git и GitHub Actions не требуются.
+
+1. Установите **Tournament Mod 12.3a** как обычно (полная замена файлов в `Assets\DLC\Tournament Mod V12.3a\`).
+2. Распакуйте `AlliancePack_12.3a_Full.zip` в любую папку и запустите **`Install_AlliancePack.bat`** из корня распакованной папки (или `tools\Update_AlliancePack.bat` для обновления).
 3. Скрипт:
-   - определит версию установленного Tournament Mod и хеш его DLL;
-   - проверит GitHub (releases + `git ls-remote --tags`) на наличие более новой версии;
-   - при расхождении версий загрузит подходящий `AlliancePack` из `release\manifest.json` (или остановится с предупреждением);
-   - скопирует DLC в `Assets\DLC\AlliancePack\`;
-   - **отключит** `CvGameCore_Expansion2.dll` внутри папки Tournament Mod (переименует в `.disabled`), т.к. Civ V загружает только одну пользовательскую DLL, а наша DLL уже включает патчи Tournament Mod;
+   - определит версию установленного Tournament Mod и хеш его DLL, проверит GitHub на наличие более новой версии;
+   - при расхождении версий загрузит подходящий **полный** AlliancePack из `release\manifest.json` (или остановится с предупреждением);
+   - скопирует `release\AlliancePack\` (включая готовую DLL) в `Assets\DLC\AlliancePack\`;
+   - отключит `CvGameCore_Expansion2.dll` внутри папки Tournament Mod (`.disabled`), т.к. Civ V загружает только одну пользовательскую DLL, а наша DLL уже включает все патчи Tournament Mod 12.3a;
    - провалидирует Lua 5.1 / XML / SQL.
 4. Перезапустите Civ V.
 
-Альтернативно: скачайте `AlliancePack_12.3a.zip` из [релиза](https://github.com/comm9896/civ5-patch-alliances/releases/tag/alliancepack-12.3a) и распакуйте папку `AlliancePack` в `Assets\DLC\`.
-
-> **Важно:** перед запуском модового .bat, нужного для установки мода внутрь Tournament mod, **запускайте `ui_check.bat`** внутри `Tournament Mod V12.3a` — он очищает `UI\` и не копирует новые файлы альянсов, если запустить его после установки патча на альянсы то часть интерфейса будет удалена и не отобразится в игре. Наши файлы лежат в отдельном `AlliancePack\`, поэтому `ui_check.bat` на них не влияет.
+> **Не запускайте `ui_check.bat`** внутри `Tournament Mod V12.3a` — он очищает его `UI\` и не копирует файлы альянсов. Наши файлы лежат в отдельном `AlliancePack\`, поэтому `ui_check.bat` на них не влияет, а предупреждение «UI_CHECK.BAT WAS NOT LAUNCHED» убрано из нашего `LegalScreen.xml` / `JoiningRoom.lua`.
 
 ---
-
 ## Обновление на новую версию
 
 1. Обновите Tournament Mod (полная замена файлов) — папка `AlliancePack` при этом **не затирается**.
-2. Снова запустите `tools\Обновить Альянсы.bat`:
+2. Снова запустите `tools\Update_AlliancePack.bat`:
    - если версия совпадает — проверит хеши и остановится;
    - если вышла новая версия Tournament Mod — скрипт сообщит об этом, проверит `manifest.json` и при наличии совместимого `AlliancePack` скачает/установит его; если совместимой сборки ещё нет — предупредит, а текущая сборка продолжит работать;
    - перед заменой предупредит о несовместимости старых сохранений (бамп версии команды / игрока).

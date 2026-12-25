@@ -61,7 +61,10 @@ function Invoke-LocalBuild {
         Remove-Item -LiteralPath (Join-Path $RepoRoot 'CvGameCoreDLL_Expansion2\BuildTemp') -Recurse -Force
     }
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    & $msbuild $vcxproj /p:configuration=Mod /p:platform=Win32 /m /v:minimal /nologo
+    Push-Location -LiteralPath $RepoRoot
+    try {
+        & $msbuild $vcxproj /p:configuration=Mod /p:platform=Win32 /m /v:minimal /nologo
+    } finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }
     $sw.Stop()
     New-Item -ItemType Directory -Path $artifacts -Force | Out-Null
