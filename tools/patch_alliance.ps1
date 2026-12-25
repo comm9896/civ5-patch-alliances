@@ -21,6 +21,7 @@ if (-not $DlcRoot) { $DlcRoot = $Civ5DlcRoot }
 if (-not $ManifestPath) { $ManifestPath = Join-Path $RepoRoot 'release\manifest.json' }
 $PackDir = Join-Path $DlcRoot 'AlliancePack'
 $BackupFile = Join-Path $Civ5Temp 'AlliancePack_disabled_dlls.json'
+$Expansion2DllBackup = Join-Path $Civ5Temp 'AlliancePack_Expansion2_original.dll'
 
 function Get-Sha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
@@ -122,6 +123,13 @@ if ($Restore) {
     Write-Output '=== AlliancePack: RESTORE ==='
     if (Test-Path -LiteralPath $PackDir) { Remove-Item -LiteralPath $PackDir -Recurse -Force; Write-Output "Removed $PackDir" }
     Enable-DisabledDlls
+    # Restore the original Brave New World DLL that we replaced in Expansion2.
+    $e2Dll = Join-Path $DlcRoot 'Expansion2\CvGameCore_Expansion2.dll'
+    if (Test-Path -LiteralPath $Expansion2DllBackup) {
+        Copy-Item -LiteralPath $Expansion2DllBackup -Destination $e2Dll -Force
+        Remove-Item -LiteralPath $Expansion2DllBackup -Force
+        Write-Output "  Restored original DLL: $e2Dll"
+    }
     exit 0
 }
 
@@ -224,6 +232,19 @@ if (-not (Test-Path -LiteralPath $dllDest)) {
     else { Write-Output '  WARNING: CvGameCore_Expansion2.dll not found in pack or artifacts folder.' }
 }
 Disable-OtherDlls
+
+# Civ V loads CvGameCore_Expansion2.dll from Assets\DLC\Expansion2 by path,
+# ignoring Civ5Pkg Priority on custom DLCs (also with Steam emulators).
+# Replace that DLL with the AlliancePack DLL so the game gets all Tournament
+# Mod + alliance Lua methods; keep a backup for -Restore.
+$e2Dll = Join-Path $DlcRoot 'Expansion2\CvGameCore_Expansion2.dll'
+if (Test-Path -LiteralPath $dllDest) {
+    if (-not (Test-Path -LiteralPath $Expansion2DllBackup)) {
+        if (Test-Path -LiteralPath $e2Dll) { Copy-Item -LiteralPath $e2Dll -Destination $Expansion2DllBackup -Force }
+    }
+    Copy-Item -LiteralPath $dllDest -Destination $e2Dll -Force -ErrorAction Stop
+    Write-Output "  Installed active gameplay DLL into Expansion2: $((Get-Sha256 $e2Dll).Substring(0,12))"
+}
 
 $hashes = @{}
 Get-ChildItem -LiteralPath $PackDir -Recurse -File | Where-Object { $_.Name -ne 'version.txt' } | ForEach-Object {
