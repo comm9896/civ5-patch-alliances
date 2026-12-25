@@ -85,7 +85,7 @@ if Game and PreGame then
 				return g_deal:AddTradeAgreement( from, item[2] )
 			end,
 			[ TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE or false ] = function()
-				g_deal:AddPermamentAlliance()
+				-- alliance handled by dedicated UI buttons
 			end,
 			[ TradeableItems.TRADE_ITEM_SURRENDER or false ] = function( from )
 				return g_deal:AddSurrender( from )

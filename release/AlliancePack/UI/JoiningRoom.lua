@@ -125,8 +125,6 @@ function OnConnectionCompete()
         UIManager:DequeuePopup( ContextPtr );
 	end
 
-    -- TOURNAMENT MOD:
-    Network.SendChat(Locale.ConvertTextKey("TXT_KEY_UI_CHECK_BAT"))
 
 end
 

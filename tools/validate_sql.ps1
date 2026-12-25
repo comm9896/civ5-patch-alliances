@@ -4,11 +4,14 @@
 # Never writes to the game's real databases.
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
-    [string]$GameRoot = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
-    [string]$TempDir = "C:\Users\commander\AppData\Local\Temp\opencode",
+    [string]$GameRoot = "",
+    [string]$TempDir = "",
     [switch]$NoExit
 )
 
+. (Join-Path $PSScriptRoot 'common_paths.ps1')
+if (-not $GameRoot) { $GameRoot = $Civ5GameRoot }
+if (-not $TempDir) { $TempDir = $Civ5Temp }
 $global:SqlCheckFailed = $false
 
 $sqlite = $null

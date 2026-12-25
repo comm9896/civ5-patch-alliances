@@ -9,7 +9,6 @@ include( "IconSupport" );
 include( "InstanceManager" );
 include( "InfoTooltipInclude" );
 include( "CityStateStatusHelper" );
-print("ALLIANCE_MOD: CityBannerManager loaded");
 
 function IsAlliedOrSameTeam( iTeamA, iTeamB )
 	if (iTeamA == nil or iTeamB == nil) then return false; end
@@ -1178,7 +1177,6 @@ end
 ------------------------------------------------------------
 ------------------------------------------------------------
 function OnBannerClick( x, y )
-	print("ALLIANCE_MOD: OnBannerClick x=" .. tostring(x) .. " y=" .. tostring(y));
 	local plot = Map.GetPlot( x, y );
 	if plot then
 		local city = plot:GetPlotCity();
@@ -1205,7 +1203,6 @@ function OnBannerClick( x, y )
 			
 		-- Allied city: open spy-like read-only city view (same priority popup gate as EspionageOverview)
 		elseif (IsAlliedOrSameTeam(Game.GetActiveTeam(), player:GetTeam())) then
-			print("ALLIANCE_MOD: opening allied city screen for " .. tostring(city:GetName()) .. " team=" .. tostring(Game.GetActiveTeam()) .. " cityTeam=" .. tostring(player:GetTeam()));
 			local OnAllyCityScreenClosed = function()
 				UIManager:DequeuePopup( Controls.EmptyPopup );
 				Events.SerialEventExitCityScreen.Remove( OnAllyCityScreenClosed );

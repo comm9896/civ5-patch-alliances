@@ -67,7 +67,6 @@ function OnViewAllyCityButton( iPlayer )
 	if (not IsAlliedOrSameTeamDiplo(Game.GetActiveTeam(), pOther:GetTeam())) then return; end
 	local city = pOther:GetCapitalCity();
 	if (city == nil) then return; end
-	print("ALLIANCE_MOD: view ally city button " .. tostring(city:GetName()));
 	local OnAllyCityScreenClosed = function()
 		UIManager:DequeuePopup( Controls.EmptyPopup );
 		Events.SerialEventExitCityScreen.Remove( OnAllyCityScreenClosed );

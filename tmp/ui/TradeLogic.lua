@@ -2179,7 +2179,7 @@ function DisplayDeal()
             
             g_UsPocketResources[ data1 ].Button:SetHide( true );
             g_ThemPocketResources[ data1 ].Button:SetHide( true );
-        elseif( TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE == itemType or TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP == itemType ) then
+        elseif( TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP == itemType ) then
 			-- Declaration of Friendship must be mutual
 			if (Controls.UsPocketDoF ~= nil) then 
 				Controls.UsPocketDoF:SetHide( true );
@@ -2539,8 +2539,8 @@ Controls.ThemTableAllowEmbassy:SetVoid1( 0 );
 function PocketDoFHandler( isUs )
 	print("PocketDoFHandler");
 	-- The Declaration of Friendship must be on both sides of the deal
-	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE, g_iUs );
-	g_Deal:AddPermamentAlliance();	
+	g_Deal:AddDeclarationOfFriendship(g_iUs);
+	g_Deal:AddDeclarationOfFriendship(g_iThem);	
 	DisplayDeal();
 	DoUIDealChangedByHuman();
 end
@@ -2549,7 +2549,8 @@ end
 function TableDoFHandler( isUs )
 	print("TableDoFHandler");
 	-- If removing the Declaration of Friendship, it must be removed from both sides
-	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_PERMANENT_ALLIANCE, g_iUs );
+	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP, g_iUs );
+	g_Deal:RemoveByType( TradeableItems.TRADE_ITEM_DECLARATION_OF_FRIENDSHIP, g_iThem );
 	
 	DoClearTable();
 	DisplayDeal();

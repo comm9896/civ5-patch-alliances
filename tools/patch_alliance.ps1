@@ -7,17 +7,20 @@
 param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
     [string]$PackSource = (Join-Path $RepoRoot 'release\AlliancePack'),
-    [string]$DlcRoot = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\Assets\DLC",
+    [string]$DlcRoot = '',
     [switch]$Force,
     [switch]$Restore,
     [switch]$CheckOnly,
     [switch]$NoGitCheck,
-    [string]$ManifestPath = (Join-Path $RepoRoot 'release\manifest.json')
+    [string]$ManifestPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'common_paths.ps1')
+if (-not $DlcRoot) { $DlcRoot = $Civ5DlcRoot }
+if (-not $ManifestPath) { $ManifestPath = Join-Path $RepoRoot 'release\manifest.json' }
 $PackDir = Join-Path $DlcRoot 'AlliancePack'
-$BackupFile = Join-Path $env:TEMP 'AlliancePack_disabled_dlls.json'
+$BackupFile = Join-Path $Civ5Temp 'AlliancePack_disabled_dlls.json'
 
 function Get-Sha256([string]$Path) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
@@ -159,7 +162,7 @@ function Download-MatchingPack([string]$Version, [string]$Manifest) {
     Expand-Archive -LiteralPath $tmpZip -DestinationPath $tmpDir -Force
     $packDirName = Join-Path $tmpDir 'AlliancePack'
     if (-not (Test-Path -LiteralPath $packDirName)) { $packDirName = $tmpDir }
-    Copy-Item -LiteralPath (Join-Path $packDirName '*') -Destination $PackSource -Recurse -Force
+    Copy-Item -Path (Join-Path $packDirName '*') -Destination $PackSource -Recurse -Force -ErrorAction Stop
     Write-Output '  Matching AlliancePack downloaded and verified.'
     return $true
 }
@@ -184,7 +187,7 @@ if ($CheckOnly) { Write-Output '=== CheckOnly: no changes made ==='; exit 0 }
 
 Write-Output '=== AlliancePack: INSTALL ==='
 New-Item -ItemType Directory -Path $PackDir -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $PackSource '*') -Destination $PackDir -Recurse -Force
+Copy-Item -Path (Join-Path $PackSource '*') -Destination $PackDir -Recurse -Force -ErrorAction Stop
 $dllDest = Join-Path $PackDir 'CvGameCore_Expansion2.dll'
 if (-not (Test-Path -LiteralPath $dllDest)) {
     $artifact = Join-Path $RepoRoot 'artifacts\CvGameCore_Expansion2.dll'

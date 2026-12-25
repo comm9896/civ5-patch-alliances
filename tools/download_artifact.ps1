@@ -5,7 +5,7 @@ param(
 )
 
 $tok = ""
-$cred = "protocol=https`nhost=github.com`n`n" | & "C:\Users\commander\AppData\Local\hermes\git\mingw64\bin\git-credential-manager.exe" get 2>$null
+$cred = "protocol=https`nhost=github.com`n`n" | & git credential fill 2>$null
 foreach ($line in $cred) { if ($line -like 'password=*') { $tok = $line.Substring(9) } }
 if (-not $tok) { $tok = $env:GITHUB_TOKEN }
 if (-not $tok) { throw 'GitHub token not available' }

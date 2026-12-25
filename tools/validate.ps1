@@ -30,7 +30,8 @@ $sql   = @($files | Where-Object { $_ -like '*.sql' })
 Write-Output "STEP: files collected ($($files.Count))"
 Write-Output "=== Lua 5.1 syntax ($($lua.Count) files) ==="
 if ($lua.Count -gt 0) {
-    $luaDll = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V\lua51_Win32.dll"
+    . (Join-Path $PSScriptRoot 'common_paths.ps1')
+$luaDll = $Civ5LuaDll
     if ([IntPtr]::Size -ne 4) {
         Write-Output 'SKIP Lua syntax: run this validator with 32-bit PowerShell (SysWOW64).'
     } elseif (-not (Test-Path -LiteralPath $luaDll)) {
