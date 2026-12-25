@@ -73,32 +73,24 @@ function Download-Resumable([string]$Name, [string]$Url, [string]$Path) {
         if ($expected -gt 104857600) {
             $chunks = 8
             $chunkSize = [long][math]::Ceiling($expected / $chunks)
-            $procs = @()
+            $parts = @()
             for ($i = 0; $i -lt $chunks; $i++) {
                 $from = [long]($i * $chunkSize)
                 $to = [math]::Min($expected - 1, $from + $chunkSize - 1)
-                $want = $to - $from + 1
-                $part = "$Path.part$i"
-                $procs += [pscustomobject]@{ Part = $part; Want = $want; From = $from; To = $to }
+                $parts += [pscustomobject]@{ Part = "$Path.part$i"; Want = ($to - $from + 1); From = $from; To = $to }
             }
-            for ($attempt = 1; $attempt -le 30; $attempt++) {
-                $pending = @()
-                foreach ($c in $procs) {
-                    $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
-                    if ($have -ge $c.Want) { continue }
-                    $pending += $c
-                }
+            for ($attempt = 1; $attempt -le 12; $attempt++) {
+                $pending = @($parts | Where-Object {
+                    $have = if (Test-Path -LiteralPath $_.Part) { (Get-Item -LiteralPath $_.Part).Length } else { 0 }
+                    $have -lt $_.Want
+                })
                 if ($pending.Count -eq 0) { break }
-                Write-Output "  $Name attempt ${attempt}: $($pending.Count) chunk(s) remaining"
-                $jobs = @()
+                Write-Output "  $Name attempt ${attempt}: $($pending.Count)/$($parts.Count) chunks remaining"
                 foreach ($c in $pending) {
                     $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
                     $rFrom = $c.From + $have
-                    $jobs += Start-Process -FilePath $curl -ArgumentList @('-L','--retry','2','--max-time','600','--silent','--show-error','-r',"$rFrom-$($c.To)",'-o',"`"$($c.Part).tmp`"","`"$Url`"") -PassThru
-                }
-                foreach ($j in $jobs) { $j.WaitForExit() }
-                foreach ($c in $pending) {
                     $tmpPart = "$($c.Part).tmp"
+                    & $curl -L --retry 2 --max-time 600 --silent --show-error -r "$rFrom-$($c.To)" -o "$tmpPart" "$Url" 2>$null
                     if (Test-Path -LiteralPath $tmpPart) {
                         $fs = [System.IO.File]::Open($c.Part, [System.IO.FileMode]::Append)
                         try { $buf = [System.IO.File]::ReadAllBytes($tmpPart); $fs.Write($buf, 0, $buf.Length) } finally { $fs.Close() }
@@ -106,24 +98,24 @@ function Download-Resumable([string]$Name, [string]$Url, [string]$Path) {
                     }
                 }
             }
-            foreach ($c in $procs) {
+            foreach ($c in $parts) {
                 $have = if (Test-Path -LiteralPath $c.Part) { (Get-Item -LiteralPath $c.Part).Length } else { 0 }
                 if ($have -lt $c.Want) { throw "Incomplete chunk $($c.Part) ($have / $($c.Want))" }
             }
             $fs = [System.IO.File]::Create($Path)
             try {
-                foreach ($c in $procs) {
+                foreach ($c in $parts) {
                     $buf = [System.IO.File]::ReadAllBytes($c.Part)
                     $fs.Write($buf, 0, $buf.Length)
                     Remove-Item -LiteralPath $c.Part -Force
                 }
             } finally { $fs.Close() }
         } else {
-            for ($attempt = 1; $attempt -le 40; $attempt++) {
+            for ($attempt = 1; $attempt -le 12; $attempt++) {
                 $have = if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).Length } else { 0 }
                 if ($expected -gt 0 -and $have -ge $expected) { break }
                 Write-Output "  $Name attempt ${attempt}: $([math]::Round($have/1MB,1)) / $([math]::Round($expected/1MB,1)) MB"
-                & $curl -L -C - --retry 3 --retry-delay 2 --max-time 600 --silent --show-error -o "$Path" "$Url" 2>$null
+                & $curl -L -C - --retry 2 --max-time 600 --silent --show-error -o "$Path" "$Url" 2>$null
             }
         }
     } finally { $ErrorActionPreference = $oldEap }
