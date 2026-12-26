@@ -17,6 +17,9 @@ ALLIANCE_FALLBACK = {
 	["TXT_KEY_ALLIANCE_CITY_VIEW_TITLE"] = "Просмотр города союзника",
 	["TXT_KEY_ALLIANCE_TOTAL_SCORE"] = "Суммарные очки альянса",
 	["TXT_KEY_ALLIANCE_TOTAL_VP"] = "Очки победы альянса",
+	["TXT_KEY_ALLIANCE_LEAVE_FIRST"] = "Выйдите из текущего альянса, чтобы принять новый",
+	["TXT_KEY_ALLIANCE_JOINED"] = "Присоединение к альянсу",
+	["TXT_KEY_ALLIANCE_NON_AGGRESSION"] = "Пакт о ненападении (3 хода)",
 };
 
 function AllianceText( key )
