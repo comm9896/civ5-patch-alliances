@@ -1548,8 +1548,15 @@ void CvPlot::changeSeeFromSight(TeamTypes eTeam, DirectionTypes eDirection, int 
 
 //	--------------------------------------------------------------------------------
 // while this looks more complex than the previous version, it should run much faster
-void CvPlot::changeAdjacentSight(TeamTypes eTeam, int iRange, bool bIncrement, InvisibleTypes eSeeInvisible, DirectionTypes eFacingDirection, bool bBasedOnUnit)
+void CvPlot::changeAdjacentSight(TeamTypes eTeam, int iRange, bool bIncrement, InvisibleTypes eSeeInvisible, DirectionTypes eFacingDirection, bool bBasedOnUnit, bool bFromAlliance)
 {
+#ifdef CIV6_ALLIANCES
+	// Propagate sight changes from ANY source (unit movement from CvUnit.cpp,
+	// city growth, recon, etc.) to the entire alliance group. bFromAlliance
+	// prevents infinite recursion when called from changeAdjacentSightForAllies.
+	if(!bFromAlliance && eTeam >= 0 && eTeam < MAX_CIV_TEAMS && GET_TEAM(eTeam).HasAnyAlliance())
+		changeAdjacentSightForAllies(eTeam, iRange, bIncrement, eSeeInvisible, eFacingDirection, bBasedOnUnit);
+#endif
 	//check one extra outer ring
 	int iRangeWithOneExtraRing = iRange + 1;
 
@@ -1958,7 +1965,7 @@ void CvPlot::changeAdjacentSightForAllies(TeamTypes eTeam, int iRange, bool bInc
 		if(!kAlly.isAlive() || kAlly.isMinorCiv() || kAlly.isBarbarian())
 			continue;
 
-		changeAdjacentSight(eAlly, iRange, bIncrement, eSeeInvisible, eFacingDirection, bBasedOnUnit);
+		changeAdjacentSight(eAlly, iRange, bIncrement, eSeeInvisible, eFacingDirection, bBasedOnUnit, true);
 	}
 }
 #endif
@@ -1977,7 +1984,6 @@ void CvPlot::updateSight(bool bIncrement)
 	{
 		changeAdjacentSight(getTeam(), GC.getPLOT_VISIBILITY_RANGE(), bIncrement, NO_INVISIBLE, NO_DIRECTION, false);
 #ifdef CIV6_ALLIANCES
-		changeAdjacentSightForAllies(getTeam(), GC.getPLOT_VISIBILITY_RANGE(), bIncrement, NO_INVISIBLE, NO_DIRECTION, false);
 #endif
 
 		// if this tile is owned by a minor share the visibility with my ally
@@ -2028,7 +2034,6 @@ void CvPlot::updateSight(bool bIncrement)
 				changeReconCount(-iReconCount);
 				changeAdjacentSight(pLoopUnit->getTeam(), pLoopUnit->visibilityRange(), bIncrement, pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true));
 #ifdef CIV6_ALLIANCES
-				changeAdjacentSightForAllies(pLoopUnit->getTeam(), pLoopUnit->visibilityRange(), bIncrement, pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true));
 #endif
 				changeReconCount(iReconCount);
 			}
@@ -2036,7 +2041,6 @@ void CvPlot::updateSight(bool bIncrement)
 			if (pLoopUnit->canChangeVisibility())
 				changeAdjacentSight(pLoopUnit->getTeam(), pLoopUnit->visibilityRange(), bIncrement, pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true));
 #ifdef CIV6_ALLIANCES
-				changeAdjacentSightForAllies(pLoopUnit->getTeam(), pLoopUnit->visibilityRange(), bIncrement, pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true));
 #endif
 #endif
 		}
@@ -2053,7 +2057,6 @@ void CvPlot::updateSight(bool bIncrement)
 				{
 					changeAdjacentSight(pLoopUnit->getTeam(), iRange, bIncrement, pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true));
 #ifdef CIV6_ALLIANCES
-					changeAdjacentSightForAllies(pLoopUnit->getTeam(), iRange, bIncrement, pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true));
 #endif
 				}
 			}
@@ -2063,6 +2066,7 @@ void CvPlot::updateSight(bool bIncrement)
 
 
 //	--------------------------------------------------------------------------------
+
 void CvPlot::updateSeeFromSight(bool bIncrement)
 {
 	CvPlot* pLoopPlot;
