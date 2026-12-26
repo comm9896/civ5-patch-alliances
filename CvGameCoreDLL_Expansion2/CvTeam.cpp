@@ -217,6 +217,7 @@ void CvTeam::uninit()
 #ifdef CIV6_ALLIANCES
 		m_aiAllianceLevel[i] = 0;
 		m_aiAlliancePoints[i] = 0;
+		m_aiNonAggressionTurns[i] = 0;
 #endif
 	}
 
@@ -830,6 +831,19 @@ void CvTeam::doTurn()
 
 			if(iNewLevel > iLevel)
 				SetAllianceLevel(eOther, iNewLevel);
+
+		}
+
+		// Refresh visibility after all allied units have moved this turn.
+		if(HasAnyAlliance())
+			GC.getMap().updateVisibility();
+
+		// Tick down 3-turn post-alliance non-aggression pacts.
+		for(int iNapLoop = 0; iNapLoop < MAX_CIV_TEAMS; iNapLoop++)
+		{
+			int iTurns = GetNonAggressionTurns((TeamTypes)iNapLoop);
+			if(iTurns > 0)
+				SetNonAggression((TeamTypes)iNapLoop, iTurns - 1);
 		}
 	}
 #endif
@@ -1076,6 +1090,14 @@ bool CvTeam::canDeclareWar(TeamTypes eTeam) const
 		return false;
 	}
 
+#ifdef CIV6_ALLIANCES
+	// Cannot declare war on a member of the same alliance.
+	if(GetAllianceLevel(eTeam) > 0 || GET_TEAM(eTeam).GetAllianceLevel(GetID()) > 0)
+	{
+		return false;
+	}
+#endif
+
 	if(!canChangeWarPeace(eTeam))
 	{
 		return false;
@@ -1167,7 +1189,11 @@ void CvTeam::DoDeclareWar(TeamTypes eTeam, bool bDefensivePact, bool bMinorAllyP
 	}
 
 #ifdef CIV6_ALLIANCES
-	BreakAlliance(eTeam);
+	// Safeguard: never allow war inside an alliance.
+	if(GetAllianceLevel(eTeam) > 0 || GET_TEAM(eTeam).GetAllianceLevel(GetID()) > 0)
+	{
+		return;
+	}
 #endif
 
 	CvAssertMsg(eTeam != GetID(), "eTeam is not expected to be equal with GetID()");
@@ -3207,10 +3233,122 @@ bool CvTeam::CanFormAlliance(TeamTypes eTeam) const
 	if(GetAllianceLevel(eTeam) > 0)
 		return false;
 
+	// One player can belong to at most one alliance at a time.
+	if(HasAnyAlliance() || GET_TEAM(eTeam).HasAnyAlliance())
+		return false;
+
 	return true;
 }
 
 //------------------------------------------------------------------------------
+bool CvTeam::HasAnyAlliance() const
+{
+	if(isBarbarian() || isMinorCiv())
+		return false;
+	for(int iLoop = 0; iLoop < MAX_CIV_TEAMS; iLoop++)
+	{
+		if(iLoop != GetID() && GetAllianceLevel((TeamTypes)iLoop) > 0)
+			return true;
+	}
+	return false;
+}
+
+//------------------------------------------------------------------------------
+// Transitive alliance group (BFS over alliance links). Deterministic, MP-safe.
+void CvTeam::GetAllianceGroup(std::vector<TeamTypes>& vGroup) const
+{
+	vGroup.clear();
+	if(!HasAnyAlliance())
+		return;
+
+	bool abVisited[MAX_CIV_TEAMS];
+	for(int i = 0; i < MAX_CIV_TEAMS; i++)
+		abVisited[i] = false;
+
+	vGroup.push_back(GetID());
+	abVisited[GetID()] = true;
+	for(size_t iIndex = 0; iIndex < vGroup.size(); iIndex++)
+	{
+		CvTeam& kCur = GET_TEAM(vGroup[iIndex]);
+		for(int iOther = 0; iOther < MAX_CIV_TEAMS; iOther++)
+		{
+			TeamTypes eOther = (TeamTypes)iOther;
+			if(abVisited[eOther])
+				continue;
+			if(kCur.GetAllianceLevel(eOther) > 0 || GET_TEAM(eOther).GetAllianceLevel(kCur.GetID()) > 0)
+			{
+				abVisited[eOther] = true;
+				vGroup.push_back(eOther);
+			}
+		}
+	}
+}
+
+//------------------------------------------------------------------------------
+// Form a new alliance (bJoinExisting=false) or join the inviter's existing
+// alliance group (bJoinExisting=true): the newcomer becomes allied with EVERY
+// member of that group, sharing sight and open borders with all of them.
+void CvTeam::FormOrJoinAlliance(TeamTypes eTeam, bool bJoinExisting)
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_CIV_TEAMS || eTeam == GetID())
+		return;
+
+	std::vector<TeamTypes> vGroup;
+	if(bJoinExisting && HasAnyAlliance())
+		GetAllianceGroup(vGroup);
+	else
+	{
+		vGroup.push_back(GetID());
+		vGroup.push_back(eTeam);
+	}
+
+	CvTeam& kOther = GET_TEAM(eTeam);
+	// Clear any 3-turn post-alliance non-aggression when forming a new alliance.
+	if(GetNonAggressionTurns(eTeam) > 0 || kOther.GetNonAggressionTurns(GetID()) > 0)
+	{
+		SetNonAggression(eTeam, 0);
+		kOther.SetNonAggression(GetID(), 0);
+	}
+
+	for(size_t i = 0; i < vGroup.size(); i++)
+	{
+		TeamTypes eMember = vGroup[i];
+		if(eMember == eTeam)
+			continue;
+		CvTeam& kMember = GET_TEAM(eMember);
+
+		kMember.SetAllianceLevel(eTeam, 1);
+		kMember.SetAlliancePoints(eTeam, 0);
+		kOther.SetAllianceLevel(eMember, 1);
+		kOther.SetAlliancePoints(eMember, 0);
+
+		kMember.SetAllowsOpenBordersToTeam(eTeam, true);
+		kOther.SetAllowsOpenBordersToTeam(eMember, true);
+
+#ifdef CIV6_ALLIANCES
+		kMember.SyncAllianceSight(eTeam, true);
+#endif
+	}
+
+}
+
+//------------------------------------------------------------------------------
+int CvTeam::GetNonAggressionTurns(TeamTypes eTeam) const
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return 0;
+	return m_aiNonAggressionTurns[eTeam];
+}
+
+//------------------------------------------------------------------------------
+void CvTeam::SetNonAggression(TeamTypes eTeam, int iTurns)
+{
+	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+		return;
+	m_aiNonAggressionTurns[eTeam] = MAX(0, iTurns);
+	setForcePeace(eTeam, m_aiNonAggressionTurns[eTeam] > 0);
+}
+
 #ifdef CIV6_ALLIANCES
 //------------------------------------------------------------------------------
 // One-time transfer/removal of all existing sight between two teams when an
@@ -3265,18 +3403,63 @@ void CvTeam::SyncAllianceSight(TeamTypes eOther, bool bAdd)
 	GC.GetEngineUserInterface()->setDirty(MinimapSection_DIRTY_BIT, true);
 }
 #endif
+void CvTeam::SyncGroupAllianceSight(const std::vector<TeamTypes>& vGroup)
+{
+	for(size_t i = 0; i < vGroup.size(); i++)
+	{
+		for(size_t j = i + 1; j < vGroup.size(); j++)
+		{
+#ifdef CIV6_ALLIANCES
+			GET_TEAM(vGroup[i]).SyncAllianceSight(vGroup[j], true);
+#endif
+		}
+	}
+}
+
+//------------------------------------------------------------------------------
 void CvTeam::BreakAlliance(TeamTypes eTeam)
 {
 	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS || eTeam == GetID())
 		return;
 
+#ifdef CIV6_ALLIANCES
 	SyncAllianceSight(eTeam, false);
+#endif
 	SetAllianceLevel(eTeam, 0);
 	SetAlliancePoints(eTeam, 0);
 	GET_TEAM(eTeam).SetAllianceLevel(GetID(), 0);
 	GET_TEAM(eTeam).SetAlliancePoints(GetID(), 0);
+
+	// Expel units from the former ally's territory (same mechanism as when an
+	// Open Borders deal expires). Only revoke open borders if no other active
+	// deal still grants them.
+	CvTeam& kOther = GET_TEAM(eTeam);
+	SetAllowsOpenBordersToTeam(eTeam, false);
+	kOther.SetAllowsOpenBordersToTeam(GetID(), false);
+	GC.getMap().verifyUnitValidPlot();
+
+	// 3-turn non-aggression pact after leaving an alliance.
+	SetNonAggression(eTeam, 3);
+	kOther.SetNonAggression(GetID(), 3);
 }
-#endif
+
+//------------------------------------------------------------------------------
+void CvTeam::DissolveAllianceGroup()
+{
+	std::vector<TeamTypes> vGroup;
+	GetAllianceGroup(vGroup);
+	if(vGroup.empty())
+		return;
+
+	for(size_t i = 0; i < vGroup.size(); i++)
+	{
+		for(size_t j = i + 1; j < vGroup.size(); j++)
+		{
+			GET_TEAM(vGroup[i]).BreakAlliance(vGroup[j]);
+		}
+	}
+}
+
 //	--------------------------------------------------------------------------------
 int CvTeam::getPermanentAllianceTradingCount() const
 {
@@ -7652,6 +7835,16 @@ void CvTeam::Read(FDataStream& kStream)
 		ArrayWrapper<int> kAlliancePointsWrapper(MAX_TEAMS, &m_aiAlliancePoints[0]);
 		kStream >> kAlliancePointsWrapper;
 	}
+	if(uiVersion >= 1003)
+	{
+		ArrayWrapper<int> kNapTurnsWrapper(MAX_TEAMS, &m_aiNonAggressionTurns[0]);
+		kStream >> kNapTurnsWrapper;
+	}
+	else
+	{
+		for(int iNapLoop = 0; iNapLoop < MAX_TEAMS; iNapLoop++)
+			m_aiNonAggressionTurns[iNapLoop] = 0;
+	}
 	else
 	{
 		for(int iAllianceLoop = 0; iAllianceLoop < MAX_TEAMS; iAllianceLoop++)
@@ -7816,6 +8009,7 @@ void CvTeam::Write(FDataStream& kStream) const
 #ifdef CIV6_ALLIANCES
 	kStream << ArrayWrapperConst<int>(MAX_TEAMS, &m_aiAllianceLevel[0]);
 	kStream << ArrayWrapperConst<int>(MAX_TEAMS, &m_aiAlliancePoints[0]);
+	kStream << ArrayWrapperConst<int>(MAX_TEAMS, &m_aiNonAggressionTurns[0]);
 #endif
 
 	CvInfosSerializationHelper::WriteHashedDataArray<VictoryTypes, bool>(kStream, m_abCanLaunch, GC.getNumVictoryInfos());

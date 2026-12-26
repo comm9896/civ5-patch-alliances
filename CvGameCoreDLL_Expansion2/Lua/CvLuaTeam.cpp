@@ -128,6 +128,7 @@ void CvLuaTeam::PushMethods(lua_State* L, int t)
 	Method(GetAllianceLevel);
 	Method(GetAlliancePoints);
 	Method(CanFormAlliance);
+	Method(HasAnyAlliance);
 	Method(GetAllianceScore);
 	Method(GetAllianceVictoryPoints);
 #endif
@@ -426,6 +427,12 @@ int CvLuaTeam::lGetAlliancePoints(lua_State* L)
 int CvLuaTeam::lCanFormAlliance(lua_State* L)
 {
 	return BasicLuaMethod(L, &CvTeam::CanFormAlliance);
+}
+
+//------------------------------------------------------------------------------
+int CvLuaTeam::lHasAnyAlliance(lua_State* L)
+{
+	return BasicLuaMethod(L, &CvTeam::HasAnyAlliance);
 }
 //------------------------------------------------------------------------------
 int CvLuaTeam::lGetAllianceScore(lua_State* L)

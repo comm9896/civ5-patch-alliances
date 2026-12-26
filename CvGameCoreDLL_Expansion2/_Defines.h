@@ -1426,7 +1426,7 @@
 // 1000: v7.0   (initial)
 # define BUMP_SAVE_VERSION_POLICIES 1000
 // 1000: v7.0   (initial)
-# define BUMP_SAVE_VERSION_TEAM 1002
+# define BUMP_SAVE_VERSION_TEAM 1003
 // 1001: v10.x  (adds TECH_ALLOWS_NUKING)
 // 1000: v7.0   (initial)
 # define BUMP_SAVE_VERSION_TECHS 1000

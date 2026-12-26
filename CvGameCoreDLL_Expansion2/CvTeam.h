@@ -207,9 +207,16 @@ public:
 	void SetAlliancePoints(TeamTypes eTeam, int iPoints);
 	void ChangeAlliancePoints(TeamTypes eTeam, int iChange);
 	bool CanFormAlliance(TeamTypes eTeam) const;
+	bool HasAnyAlliance() const;
+	void GetAllianceGroup(std::vector<TeamTypes>& vGroup) const;
+	void FormOrJoinAlliance(TeamTypes eTeam, bool bJoinExisting);
 	void BreakAlliance(TeamTypes eTeam);
+	void DissolveAllianceGroup();
+	void SetNonAggression(TeamTypes eTeam, int iTurns);
+	int GetNonAggressionTurns(TeamTypes eTeam) const;
 #ifdef CIV6_ALLIANCES
 	void SyncAllianceSight(TeamTypes eOther, bool bAdd);
+	void SyncGroupAllianceSight(const std::vector<TeamTypes>& vGroup);
 #endif
 
 #endif
@@ -517,6 +524,7 @@ protected:
 #ifdef CIV6_ALLIANCES
 	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiAllianceLevel;
 	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiAlliancePoints;
+	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiNonAggressionTurns;
 #endif
 	Firaxis::Array< bool, REALLY_MAX_TEAMS > m_abForcePeace;
 	Firaxis::Array< int, REALLY_MAX_PLAYERS > m_aiTurnTeamMet;

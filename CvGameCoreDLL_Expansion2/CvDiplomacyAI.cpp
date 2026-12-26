@@ -16419,26 +16419,55 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 	case FROM_UI_DIPLO_EVENT_HUMAN_PROPOSE_ALLIANCE:
 	{
 		PlayerTypes eProposer = (PlayerTypes)iArg1;
-		if(eProposer != NO_PLAYER && GET_TEAM(eFromTeam).CanFormAlliance(GetTeam()))
+		if(eProposer != NO_PLAYER)
 		{
-			CvDeal kDeal;
-			kDeal.SetFromPlayer(eProposer);
-			kDeal.SetToPlayer(eMyPlayer);
-			kDeal.AddPermamentAlliance();
+			CvTeam& kFromTeam = GET_TEAM(eFromTeam);
+			CvTeam& kToTeam = GET_TEAM(GetTeam());
+			bool bAlreadyAllied = kFromTeam.GetAllianceLevel(kToTeam.GetID()) > 0;
 
-			GC.getGame().GetGameDeals()->AddProposedDeal(kDeal);
-			// Human partner must accept the pending proposal through the normal deal UI.
-			if(GET_PLAYER(eMyPlayer).isHuman() && eMyPlayer != eProposer)
-				break;
-			GC.getGame().GetGameDeals()->FinalizeDeal(eProposer, eMyPlayer, true);
-			CvString strAllianceMsg = Localization::Lookup("TXT_KEY_ALLIANCE_FORMED").toUTF8();
-			if(strAllianceMsg == "TXT_KEY_ALLIANCE_FORMED")
-				strAllianceMsg = "Alliance Formed";
-
-			if(GET_PLAYER(eProposer).isHuman())
-				DLLUI->AddMessage(0, eProposer, true, GC.getEVENT_MESSAGE_TIME(), strAllianceMsg);
-			if(eMyPlayer != eProposer && GET_PLAYER(eMyPlayer).isHuman())
-				DLLUI->AddMessage(0, eMyPlayer, true, GC.getEVENT_MESSAGE_TIME(), strAllianceMsg);
+			if(bAlreadyAllied)
+			{
+				// Already allies: nothing to do.
+			}
+			else if(kToTeam.HasAnyAlliance())
+			{
+				// Target is already in another alliance: require leaving first.
+				CvString strMsg = Localization::Lookup("TXT_KEY_ALLIANCE_LEAVE_FIRST").toUTF8();
+				if(strMsg == "TXT_KEY_ALLIANCE_LEAVE_FIRST")
+					strMsg = "Leave your current alliance before accepting a new one";
+				if(GET_PLAYER(eProposer).isHuman())
+					DLLUI->AddMessage(0, eProposer, true, GC.getEVENT_MESSAGE_TIME(), strMsg);
+				if(GET_PLAYER(eMyPlayer).isHuman())
+					DLLUI->AddMessage(0, eMyPlayer, true, GC.getEVENT_MESSAGE_TIME(), strMsg);
+			}
+			else if(kFromTeam.HasAnyAlliance())
+			{
+				// Inviter is in an alliance: add target to the whole group.
+				kFromTeam.FormOrJoinAlliance(kToTeam.GetID(), true);
+				CvString strMsg = Localization::Lookup("TXT_KEY_ALLIANCE_JOINED").toUTF8();
+				if(strMsg == "TXT_KEY_ALLIANCE_JOINED")
+					strMsg = "Joined Alliance";
+				std::vector<TeamTypes> vGroup;
+				kFromTeam.GetAllianceGroup(vGroup);
+				for(size_t iIdx = 0; iIdx < vGroup.size(); iIdx++)
+				{
+					PlayerTypes eMember = GET_TEAM(vGroup[iIdx]).getLeaderID();
+					if(eMember != NO_PLAYER && GET_PLAYER(eMember).isHuman())
+						DLLUI->AddMessage(0, eMember, true, GC.getEVENT_MESSAGE_TIME(), strMsg);
+				}
+			}
+			else if(kFromTeam.CanFormAlliance(kToTeam.GetID()) && kToTeam.CanFormAlliance(kFromTeam.GetID()))
+			{
+				// Both free: create a new alliance between them.
+				kFromTeam.FormOrJoinAlliance(kToTeam.GetID(), false);
+				CvString strMsg = Localization::Lookup("TXT_KEY_ALLIANCE_FORMED").toUTF8();
+				if(strMsg == "TXT_KEY_ALLIANCE_FORMED")
+					strMsg = "Alliance Formed";
+				if(GET_PLAYER(eProposer).isHuman())
+					DLLUI->AddMessage(0, eProposer, true, GC.getEVENT_MESSAGE_TIME(), strMsg);
+				if(GET_PLAYER(eMyPlayer).isHuman())
+					DLLUI->AddMessage(0, eMyPlayer, true, GC.getEVENT_MESSAGE_TIME(), strMsg);
+			}
 		}
 		break;
 	}
@@ -16448,7 +16477,8 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 		PlayerTypes eProposer = (PlayerTypes)iArg1;
 		if(eProposer != NO_PLAYER && GET_TEAM(eFromTeam).GetAllianceLevel(GetTeam()) > 0)
 		{
-			GET_TEAM(eFromTeam).BreakAlliance(GetTeam());
+			// Leaving dissolves the whole alliance group and sets 3-turn NAP between all former members.
+			GET_TEAM(eFromTeam).DissolveAllianceGroup();
 			CvString strBreakMsg = Localization::Lookup("TXT_KEY_ALLIANCE_BROKEN").toUTF8();
 			if(strBreakMsg == "TXT_KEY_ALLIANCE_BROKEN")
 				strBreakMsg = "Alliance Broken";

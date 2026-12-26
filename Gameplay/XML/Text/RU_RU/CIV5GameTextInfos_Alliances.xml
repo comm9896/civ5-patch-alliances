@@ -48,5 +48,14 @@
 		</Row>		<Row Tag="TXT_KEY_ALLIANCE_VIEW_CITY">
 			<Text>Город союзника</Text>
 		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_LEAVE_FIRST">
+			<Text>Выйдите из текущего альянса, чтобы принять новый</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_JOINED">
+			<Text>Присоединение к альянсу</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_NON_AGGRESSION">
+			<Text>Пакт о ненападении (3 хода)</Text>
+		</Row>
 	</Language_RU_RU>
 </GameData>

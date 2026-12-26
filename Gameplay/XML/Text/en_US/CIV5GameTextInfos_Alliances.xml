@@ -48,5 +48,14 @@
 		</Row>		<Row Tag="TXT_KEY_ALLIANCE_VIEW_CITY">
 			<Text>View Ally City</Text>
 		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_LEAVE_FIRST">
+			<Text>Leave your current alliance before accepting a new one</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_JOINED">
+			<Text>Joined Alliance</Text>
+		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_NON_AGGRESSION">
+			<Text>Non-Aggression Pact (3 turns)</Text>
+		</Row>
 	</Language_en_US>
 </GameData>
