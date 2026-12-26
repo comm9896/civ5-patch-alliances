@@ -3346,7 +3346,10 @@ void CvTeam::SetNonAggression(TeamTypes eTeam, int iTurns)
 	if(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
 		return;
 	m_aiNonAggressionTurns[eTeam] = MAX(0, iTurns);
-	setForcePeace(eTeam, m_aiNonAggressionTurns[eTeam] > 0);
+	if(m_aiNonAggressionTurns[eTeam] > 0)
+		setForcePeace(eTeam, true);
+	else if(!isHasDefensivePact(eTeam) && !GET_TEAM(eTeam).isHasDefensivePact(GetID()))
+		setForcePeace(eTeam, false);
 }
 
 #ifdef CIV6_ALLIANCES
