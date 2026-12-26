@@ -25,7 +25,6 @@ enum TradeableItems
     TRADE_ITEM_DEFENSIVE_PACT,
     TRADE_ITEM_RESEARCH_AGREEMENT,
     TRADE_ITEM_TRADE_AGREEMENT, // not in use
-    TRADE_ITEM_PERMANENT_ALLIANCE,
     TRADE_ITEM_SURRENDER,
     TRADE_ITEM_TRUCE,
     TRADE_ITEM_PEACE_TREATY,
@@ -35,6 +34,7 @@ enum TradeableItems
     TRADE_ITEM_ALLOW_EMBASSY,
 	TRADE_ITEM_DECLARATION_OF_FRIENDSHIP,	// Only "traded" between human players
 	TRADE_ITEM_VOTE_COMMITMENT,
+    TRADE_ITEM_PERMANENT_ALLIANCE, // appended: preserves engine enum indices
     NUM_TRADEABLE_ITEMS,
 };
 FDataStream& operator>>(FDataStream&, TradeableItems&);
