@@ -3348,7 +3348,7 @@ void CvTeam::SetNonAggression(TeamTypes eTeam, int iTurns)
 	m_aiNonAggressionTurns[eTeam] = MAX(0, iTurns);
 	if(m_aiNonAggressionTurns[eTeam] > 0)
 		setForcePeace(eTeam, true);
-	else if(!isHasDefensivePact(eTeam) && !GET_TEAM(eTeam).isHasDefensivePact(GetID()))
+	else if(!IsHasDefensivePact(eTeam) && !GET_TEAM(eTeam).IsHasDefensivePact(GetID()))
 		setForcePeace(eTeam, false);
 }
 
