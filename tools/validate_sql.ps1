@@ -9,7 +9,12 @@ param(
     [switch]$NoExit
 )
 
-. (Join-Path $PSScriptRoot 'common_paths.ps1')
+# CI runners do not have Civilization V installed; skip game-dependent SQL checks.
+try { . (Join-Path $PSScriptRoot 'common_paths.ps1') } catch {
+    Write-Output "SKIP SQL validation: $($_.Exception.Message)"
+    $global:SqlCheckFailed = $false
+    return
+}
 if (-not $GameRoot) { $GameRoot = $Civ5GameRoot }
 if (-not $TempDir) { $TempDir = $Civ5Temp }
 $global:SqlCheckFailed = $false
