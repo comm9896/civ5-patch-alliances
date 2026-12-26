@@ -135,6 +135,7 @@ function OnPvPProposeAlliance()
 	if (pDeal == nil or Game.ProposeAlliance == nil) then return; end
 	local iThem = pDeal:GetOtherPlayer( iUs );
 	if (iThem == nil or iThem < 0 or iThem == iUs) then return; end
+	if (Players[iUs] == nil or Players[iThem] == nil) then return; end
 	local pUsTeam = Players[iUs]:GetTeam();
 	local pThemTeam = Players[iThem]:GetTeam();
 	if (pUsTeam.CanInviteToAlliance == nil or not pUsTeam:CanInviteToAlliance(pThemTeam)) then return; end
