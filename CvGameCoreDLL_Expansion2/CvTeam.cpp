@@ -3406,18 +3406,16 @@ void CvTeam::SyncAllianceSight(TeamTypes eOther, bool bAdd)
 	GC.GetEngineUserInterface()->setDirty(MinimapSection_DIRTY_BIT, true);
 }
 #endif
+#ifdef CIV6_ALLIANCES
 void CvTeam::SyncGroupAllianceSight(const std::vector<TeamTypes>& vGroup)
 {
 	for(size_t i = 0; i < vGroup.size(); i++)
 	{
 		for(size_t j = i + 1; j < vGroup.size(); j++)
-		{
-#ifdef CIV6_ALLIANCES
 			GET_TEAM(vGroup[i]).SyncAllianceSight(vGroup[j], true);
-#endif
-		}
 	}
 }
+#endif
 
 //------------------------------------------------------------------------------
 void CvTeam::BreakAlliance(TeamTypes eTeam)
@@ -3464,6 +3462,8 @@ void CvTeam::DissolveAllianceGroup()
 }
 
 //	--------------------------------------------------------------------------------
+#endif
+
 int CvTeam::getPermanentAllianceTradingCount() const
 {
 	return m_iPermanentAllianceTradingCount;
@@ -7845,15 +7845,11 @@ void CvTeam::Read(FDataStream& kStream)
 	}
 	else
 	{
-		for(int iNapLoop = 0; iNapLoop < MAX_TEAMS; iNapLoop++)
-			m_aiNonAggressionTurns[iNapLoop] = 0;
-	}
-	else
-	{
 		for(int iAllianceLoop = 0; iAllianceLoop < MAX_TEAMS; iAllianceLoop++)
 		{
 			m_aiAllianceLevel[iAllianceLoop] = 0;
 			m_aiAlliancePoints[iAllianceLoop] = 0;
+			m_aiNonAggressionTurns[iAllianceLoop] = 0;
 		}
 	}
 #endif
