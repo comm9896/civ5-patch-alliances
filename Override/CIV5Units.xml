@@ -21699,7 +21699,7 @@
 		<Delete />
 
 		<Row> 
-			<BeliefType>BELIEF_ASCETISM</BuildingType> 
+			<BeliefType>BELIEF_ASCETISM</BeliefType> 
 			<HurryType>HURRY_GOLD</HurryType> 
 			<HurryCostModifier>-10</HurryCostModifier> 
 		</Row>

@@ -16,10 +16,11 @@ if ($ChangedOnly) {
     if (-not $base) { $base = (& git -C $RepoRoot rev-list --max-parents=0 HEAD 2>$null).Trim() }
     if (-not $base) { $base = 'HEAD' }
     $names = @(& git -C $RepoRoot diff --name-only $base; & git -C $RepoRoot diff --name-only; & git -C $RepoRoot diff --cached --name-only) | Where-Object { $_ -and $_.Trim().Length -gt 0 } | Sort-Object -Unique
-    $files = @($names | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { try { Test-Path -LiteralPath $_ -ErrorAction Stop } catch { $false } })
+    # tmp\ holds upstream ui_check.bat templates (not shipped); skip them.
+    $files = @($names | Where-Object { $_ -notmatch '^(tmp|\\tmp)\\' } | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { try { Test-Path -LiteralPath $_ -ErrorAction Stop } catch { $false } })
 } else {
     $files = @(Get-ChildItem -LiteralPath $RepoRoot -Recurse -File -Include *.lua,*.xml,*.sql -ErrorAction SilentlyContinue |
-               Where-Object { $_.FullName -notlike '*\.git\*' -and $_.FullName -notlike '*\tools\tmp\*' } |
+               Where-Object { $_.FullName -notlike '*\.git\*' -and $_.FullName -notlike '*\tools\tmp\*' -and $_.FullName -notlike '*\tmp\*' -and $_.FullName -notlike '*\artifacts\*' } |
                Select-Object -ExpandProperty FullName)
 }
 
@@ -47,7 +48,18 @@ Write-Output 'STEP: lua done'
 Write-Output "=== XML well-formedness ($($xml.Count) files) ==="
 foreach ($f in $xml) {
     try {
-        [xml](Get-Content -LiteralPath $f -Raw -Encoding UTF8) | Out-Null
+        try {
+            [xml]([System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)) | Out-Null
+        } catch {
+            # Some Tournament Mod XML files declare utf-8 but are encoded in CP1251.
+            $bytes = [System.IO.File]::ReadAllBytes($f)
+            $cp1251Text = [System.Text.Encoding]::GetEncoding(1251).GetString($bytes)
+            $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+            $ms = New-Object System.IO.MemoryStream(, $utf8NoBom.GetBytes($cp1251Text))
+            $doc = New-Object System.Xml.XmlDocument
+            $doc.Load($ms)
+            $ms.Dispose()
+        }
         Write-Output "OK $f"
     } catch {
         Write-Output "FAIL $f : $($_.Exception.Message)"
