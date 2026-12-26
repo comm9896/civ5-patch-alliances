@@ -71,6 +71,7 @@ protected:
 	static int lGetAllianceLevel(lua_State* L);
 	static int lGetAlliancePoints(lua_State* L);
 	static int lCanFormAlliance(lua_State* L);
+	static int lCanInviteToAlliance(lua_State* L);
 	static int lHasAnyAlliance(lua_State* L);
 	static int lGetAllianceScore(lua_State* L);
 	static int lGetAllianceVictoryPoints(lua_State* L);

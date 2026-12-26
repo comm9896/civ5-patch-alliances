@@ -37,8 +37,8 @@ function OnAllianceRClick( iPlayer )
 	if (Game.ProposeAlliance == nil) then return; end
 	local pOther = Players[ iPlayer ];
 	if (pOther == nil or not pOther:IsAlive()) then return; end
-	if (g_pTeam == nil or g_pTeam.CanFormAlliance == nil) then return; end
-	if (not g_pTeam:CanFormAlliance( pOther:GetTeam() )) then return; end
+	if (g_pTeam == nil or g_pTeam.CanInviteToAlliance == nil) then return; end
+	if (not g_pTeam:CanInviteToAlliance( pOther:GetTeam() )) then return; end
 	Game.ProposeAlliance( g_iPlayer, iPlayer );
 	UpdateDisplay();
 end
@@ -47,8 +47,8 @@ function OnAllianceButton( iPlayer )
 	if (Game.ProposeAlliance == nil) then return; end
 	local pOther = Players[ iPlayer ];
 	if (pOther == nil or not pOther:IsAlive()) then return; end
-	if (g_pTeam == nil or g_pTeam.CanFormAlliance == nil) then return; end
-	if (not g_pTeam:CanFormAlliance( pOther:GetTeam() )) then return; end
+	if (g_pTeam == nil or g_pTeam.CanInviteToAlliance == nil) then return; end
+	if (not g_pTeam:CanInviteToAlliance( pOther:GetTeam() )) then return; end
 	Game.ProposeAlliance( g_iPlayer, iPlayer );
 	UpdateDisplay();
 end
@@ -469,11 +469,11 @@ function UpdateDisplay()
     				controlTable.DiploState:SetHide( true );
 				end
 				if (controlTable.AllianceButton ~= nil and controlTable.BreakAllianceButton ~= nil) then
-					local bCanFormAlliance = (g_pTeam.CanFormAlliance ~= nil and iOtherTeam ~= g_iTeam and g_pTeam:CanFormAlliance(iOtherTeam));
+					local bCanFormAlliance = (g_pTeam.CanInviteToAlliance ~= nil and iOtherTeam ~= g_iTeam and g_pTeam:CanInviteToAlliance(iOtherTeam));
 					local iAllianceLevel = (g_pTeam.GetAllianceLevel ~= nil) and g_pTeam:GetAllianceLevel(iOtherTeam) or 0;
 					controlTable.AllianceButton:SetHide( not bCanFormAlliance );
 					controlTable.BreakAllianceButton:SetHide( iAllianceLevel <= 0 );
-					controlTable.AllianceButton:SetText( AllianceText("TXT_KEY_ALLIANCE_PROPOSE") );
+					controlTable.AllianceButton:SetText( AllianceText(g_pTeam.HasAnyAlliance ~= nil and g_pTeam:HasAnyAlliance() and "TXT_KEY_ALLIANCE_JOIN" or "TXT_KEY_ALLIANCE_PROPOSE") );
 					controlTable.BreakAllianceButton:SetText( AllianceText("TXT_KEY_ALLIANCE_BREAK_BUTTON") );
 					controlTable.AllianceButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BONUS_TT") );
 					controlTable.BreakAllianceButton:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BREAK_TT") );

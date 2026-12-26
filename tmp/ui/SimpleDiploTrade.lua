@@ -137,7 +137,7 @@ function OnPvPProposeAlliance()
 	if (iThem == nil or iThem < 0 or iThem == iUs) then return; end
 	local pUsTeam = Players[iUs]:GetTeam();
 	local pThemTeam = Players[iThem]:GetTeam();
-	if (pUsTeam.CanFormAlliance == nil or not pUsTeam:CanFormAlliance(pThemTeam)) then return; end
+	if (pUsTeam.CanInviteToAlliance == nil or not pUsTeam:CanInviteToAlliance(pThemTeam)) then return; end
 	Game.ProposeAlliance( iUs, iThem );
 	UpdatePvPAllianceButtons();
 end
@@ -170,11 +170,11 @@ function UpdatePvPAllianceButtons()
 	end
 	local pUsTeam = Players[iUs]:GetTeam();
 	local pThemTeam = Players[iThem]:GetTeam();
-	local bCanForm = (pUsTeam.CanFormAlliance ~= nil and pUsTeam:CanFormAlliance(pThemTeam));
+	local bCanForm = (pUsTeam.CanInviteToAlliance ~= nil and pUsTeam:CanInviteToAlliance(pThemTeam));
 	local iLevel = (pUsTeam.GetAllianceLevel ~= nil) and pUsTeam:GetAllianceLevel(pThemTeam) or 0;
 	for _, btn in ipairs({Controls.UsPocketAlliance, Controls.ThemPocketAlliance}) do
 		btn:SetHide( not bCanForm );
-		btn:SetText( AllianceText("TXT_KEY_ALLIANCE_PROPOSE") );
+		btn:SetText( AllianceText(pUsTeam.HasAnyAlliance ~= nil and pUsTeam:HasAnyAlliance() and "TXT_KEY_ALLIANCE_JOIN" or "TXT_KEY_ALLIANCE_PROPOSE") );
 		btn:SetToolTipString( AllianceText("TXT_KEY_ALLIANCE_BONUS_TT") );
 	end
 	for _, btn in ipairs({Controls.UsPocketBreakAlliance, Controls.ThemPocketBreakAlliance}) do

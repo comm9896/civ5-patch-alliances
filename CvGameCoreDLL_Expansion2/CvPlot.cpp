@@ -1945,17 +1945,20 @@ void CvPlot::changeAdjacentSightForAllies(TeamTypes eTeam, int iRange, bool bInc
 	if(kTeam.isMinorCiv() || kTeam.isBarbarian())
 		return;
 
-	for(int iLoop = 0; iLoop < MAX_CIV_TEAMS; iLoop++)
+	// Share sight with the entire transitive alliance group (A-B-C),
+	// not only direct pairwise allies, so newly revealed tiles propagate to all members.
+	std::vector<TeamTypes> vGroup;
+	kTeam.GetAllianceGroup(vGroup);
+	for(size_t iLoop = 0; iLoop < vGroup.size(); iLoop++)
 	{
-		TeamTypes eAlly = (TeamTypes)iLoop;
+		TeamTypes eAlly = vGroup[iLoop];
 		if(eAlly == eTeam || eAlly == NO_TEAM || eAlly >= MAX_CIV_TEAMS)
 			continue;
 		CvTeam& kAlly = GET_TEAM(eAlly);
 		if(!kAlly.isAlive() || kAlly.isMinorCiv() || kAlly.isBarbarian())
 			continue;
 
-		if(kTeam.GetAllianceLevel(eAlly) > 0)
-			changeAdjacentSight(eAlly, iRange, bIncrement, eSeeInvisible, eFacingDirection, bBasedOnUnit);
+		changeAdjacentSight(eAlly, iRange, bIncrement, eSeeInvisible, eFacingDirection, bBasedOnUnit);
 	}
 }
 #endif

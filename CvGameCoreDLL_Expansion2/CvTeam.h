@@ -207,6 +207,7 @@ public:
 	void SetAlliancePoints(TeamTypes eTeam, int iPoints);
 	void ChangeAlliancePoints(TeamTypes eTeam, int iChange);
 	bool CanFormAlliance(TeamTypes eTeam) const;
+	bool CanInviteToAlliance(TeamTypes eTeam) const;
 	bool HasAnyAlliance() const;
 	void GetAllianceGroup(std::vector<TeamTypes>& vGroup) const;
 	void FormOrJoinAlliance(TeamTypes eTeam, bool bJoinExisting);

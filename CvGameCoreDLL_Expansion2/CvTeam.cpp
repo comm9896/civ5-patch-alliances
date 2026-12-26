@@ -3241,6 +3241,28 @@ bool CvTeam::CanFormAlliance(TeamTypes eTeam) const
 }
 
 //------------------------------------------------------------------------------
+bool CvTeam::CanInviteToAlliance(TeamTypes eTeam) const
+{
+\tif(eTeam == NO_TEAM || eTeam < 0 || eTeam >= MAX_TEAMS)
+\t\treturn false;
+\tif(eTeam == GetID())
+\t\treturn false;
+\tif(isBarbarian() || isMinorCiv() || GET_TEAM(eTeam).isBarbarian() || GET_TEAM(eTeam).isMinorCiv())
+\t\treturn false;
+\tif(!isAlive() || !GET_TEAM(eTeam).isAlive())
+\t\treturn false;
+\tif(!isHasMet(eTeam) || isAtWar(eTeam))
+\t\treturn false;
+\tif(GetAllianceLevel(eTeam) > 0)
+\t\treturn false;
+\t// Invitee must not already belong to another alliance.
+\tif(GET_TEAM(eTeam).HasAnyAlliance())
+\t\treturn false;
+\t// Inviter may be free (create) or already in an alliance (join the group).
+\treturn true;
+}
+
+//------------------------------------------------------------------------------
 bool CvTeam::HasAnyAlliance() const
 {
 	if(isBarbarian() || isMinorCiv())

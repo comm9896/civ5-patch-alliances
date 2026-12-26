@@ -57,5 +57,8 @@
 		<Row Tag="TXT_KEY_ALLIANCE_NON_AGGRESSION">
 			<Text>Non-Aggression Pact (3 turns)</Text>
 		</Row>
+		<Row Tag="TXT_KEY_ALLIANCE_JOIN">
+			<Text>Invite to Alliance</Text>
+		</Row>
 	</Language_en_US>
 </GameData>
